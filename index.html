@@ -544,7 +544,7 @@ const ASSET={bathy:'',water:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAD8AAA
                     "ex":  3
                 },
                 {
-                    "id":  "fo_brownsrock",
+                    "id":  "fo_brownsrock","inner":1,"high":1,"note":"高台礁石，站位高，比较安全。浪大时照样先在高处观察。",
                     "n":  "Browns Rock（La Perouse）",
                     "a":  "La Perouse",
                     "lat":  -33.995120,
@@ -714,15 +714,15 @@ const S=[
 {id:'capebanks',n:'Cape Banks',a:'La Perouse',lat:-34.001736,lng:151.249168,wb:110,wbAuto:1,k:'point',d:[4,12],src:'E',up:0,ex:3,z:'e',res:1,note:'Cape Banks 水生保护区：只钓鱼类，禁采无脊椎动物（出发前查 DPI 确认）。'},
 {id:'bareisland',n:'Bare Island（La Perouse）',a:'La Perouse',lat:-33.991801,lng:151.232043,wb:180,wbAuto:1,k:'rock',d:[4,10],src:'E',up:0,ex:2,z:'e',note:'过桥上岛，湾口位置，东南涌浪进湾时注意。'},
 {id:'henryhead',n:'Henry Head',a:'La Perouse',lat:-33.998609,lng:151.238282,wb:180,wbAuto:1,k:'point',d:[4,12],src:'E',up:0,ex:3,z:'e',note:'湾口南向礁台，步行较远。'},
-{id:'kamaykurnell',easy:'码头',pier:1,n:'Kamay 码头（Kurnell）',a:'Kurnell',lat:-34.00222,lng:151.21660,wb:330,wbLock:1,k:'wharf',d:[3,5],src:'E',up:240,ex:2,z:'e',note:'官方允许钓鱼（Transport for NSW）。船靠泊时靠船那一段不能钓；不能在码头上杀鱼，钩线要带走。有钓友上过 kingfish 和 trevally，也有连续两个早上没口。'},
-{id:'kamaylaperouse',easy:'码头',pier:1,n:'Kamay 码头（La Perouse）',a:'La Perouse',lat:-33.98712,lng:151.22878,wb:270,wbLock:1,k:'wharf',d:[3,5],src:'E',up:330,ex:1,z:'e',note:'官方允许钓鱼（Transport for NSW）。船靠泊时靠船那一段不能钓；不能在码头上杀鱼，钩线要带走。码头上有墨鱼的墨迹，还没查到渔获记录。'},
+{id:'kamaykurnell',easy:'码头',pier:1,n:'Kamay 码头（Kurnell）',a:'Kurnell',lat:-34.00222,lng:151.21660,wb:330,wbLock:1,k:'wharf',d:[3,5],src:'E',up:240,ex:2,z:'e',note:'官方允许钓鱼（Transport for NSW）。船靠泊时靠船那一段不能钓；不能在码头上杀鱼，钩线要带走。有钓友上过 kingfish 和 trevally，也有连续两个早上没口。卫星图较旧，还没有这个码头，地图上的浅色轮廓是按 OpenStreetMap 画的。'},
+{id:'kamaylaperouse',easy:'码头',pier:1,n:'Kamay 码头（La Perouse）',a:'La Perouse',lat:-33.98712,lng:151.22878,wb:270,wbLock:1,arc:[223,360],inner:1,k:'wharf',d:[3,5],src:'E',up:330,ex:1,z:'e',note:'官方允许钓鱼（Transport for NSW）。船靠泊时靠船那一段不能钓；不能在码头上杀鱼，钩线要带走。码头上有墨鱼的墨迹，还没查到渔获记录。卫星图较旧，还没有这个码头，地图上的浅色轮廓是按 OpenStreetMap 画的，只是大概位置。'},
 {id:'sawmillers',easy:'海堤草地',n:'Sawmillers Reserve',a:'McMahons Point',lat:-33.8470,lng:151.20227,wb:255,wbLock:1,k:'rock',d:[5,10],src:'E',up:280,ex:0,z:'w',note:'市议会文件说这里很多人钓鱼，没查到具体渔获。Berrys Bay 施工公告写到 2027 年 8 月左右，去之前看看有没有围起来。'},
 {id:'mannspoint',easy:'海堤步道',n:'Manns Point 海堤',a:'Greenwich',lat:-33.84286,lng:151.18554,wb:200,wbLock:1,k:'rock',d:[6,13],src:'E',up:280,ex:0,z:'w',note:'探路点：没查到渔获记录，能不能钓以现场牌子为准。'}
 ];
 // ---- 用户自己的 Fish on 列表（只在本地版注入）
 if(ASSET.fishon){const F=ASSET.fishon;
  F.match.forEach(m=>{const sp=S.find(s=>s.id===m.id);if(sp){sp.fo=1;sp.lat=m.lat;sp.lng=m.lng}});
- F.add.forEach(a=>S.push({...a,d:[3,8],src:'E',z:'e',fo:1,wbAuto:a.wbLock?0:1,note:a.wbLock?'':'面朝方向按水深图自动估算。'}));
+ F.add.forEach(a=>S.push({...a,d:[3,8],src:'E',z:'e',fo:1,wbAuto:a.wbLock?0:1,note:(a.note||'')+(a.wbLock?'':'面朝方向按水深图自动估算。')}));
  const bg=S.find(s=>s.id==='bottleglass');if(bg){bg.n='Bottle & Glass Point';bg.note+='朝西北也上过鱼，但比朝东北少。同一个钓位朝东北抛见另一条。'}
 }
 // 不带 Fish on 的网页版：去掉私人钓点和你的钓获记录
@@ -818,9 +818,11 @@ function win(){if($('ses').value==='now'&&D.days.includes(todayStr())&&$('day').
  if(s==='pm')return[Math.floor(ss-4),Math.ceil(ss+1),sr,ss,z];
  return[z+(+$('h1').value||0),z+(+$('h2').value||0),sr,ss,z]}
 function penBan(h,sr,ss){const m=new Date(h*36e5).getUTCMonth();const season=m>=6||m<=1;return season&&(h<sr||h>ss)}
+// 能朝一大片方向抛的码头（sp.arc：顺时针从哪到哪）：按当时的风挑最顺的方向；自己拖过方向就用自己的
+function castDir(sp,wd){if(!sp.arc||WB[sp.id]!=null)return sp.wb;const[p,q]=sp.arc,to=(wd+180)%360;return(to-p+360)%360<=q-p?to:ad(to,p)<=ad(to,q)?p:q%360}
 function score(sp,h,ext,sr,ss){
  const WX=Wk(sp),ws=at(WX.ws,T0,h),wd=atDir(WX.wd,T0,h),wg=at(WX.wg,T0,h),wh=at(Mk(sp).wh,M0,h)||0;
- const a=ad(wd,(sp.wb+180)%360);let w,wl;
+ const cw=castDir(sp,wd),a=ad(wd,(cw+180)%360);let w,wl;
  if(a<45){wl='顺风';w=ws>30?.7:1}else if(a<110){wl='侧风';w=ws>20?.45:.65}else{wl='顶风';w=ws<15?.45:ws<25?.25:.05}
  if(ws<8){w=Math.max(w,.9)}if(wg>40)w-=.15;
  const hi=ext.filter(e=>e.hi).sort((p,q)=>Math.abs(p.h-h)-Math.abs(q.h-h))[0];const dh=hi?h-hi.h:99;const rising=rate(h)>0;
@@ -840,7 +842,7 @@ function score(sp,h,ext,sr,ss){
  const wv=wave(sp,h,dh);let e=wv.e,ban=wv.ban,he=wv.he;
  let s=sp.ex===3?.3*cl(w)+.25*t+.15*cl(dp)+.3*e:sp.ex===2?.35*cl(w)+.3*t+.15*cl(dp)+.2*e:.4*cl(w)+.3*t+.2*cl(dp)+.1*e;
  if(ban)s=0;if(sp.pen&&penBan(h,sr,ss)){s=0;ban='企鹅区禁钓时段'}
- return{s,w,wl,ws,wd,wg,t,dh,rising,fl,dp,wh,he,wv,ban}}
+ return{s,w,wl,cw,ws,wd,wg,t,dh,rising,fl,dp,wh,he,wv,ban}}
 // ---- 每个点自己的潮偏好
 function tideKind(sp){const bay=sp.k==='beach'||sp.k==='wharf';return sp.d[0]<3?'shallow':sp.k==='point'?'point':sp.d[0]>=6?'deep':bay?'bay':'rock'}
 const TK={shallow:'浅点（20m 内不到 3m）：只在满潮前后 1.5 小时好钓',point:'岬角：一半看满潮，一半看流速，流最急的时段最好',deep:'深点：涨退都能钓，满潮前后稍好',bay:'小湾/码头：满潮前后最好，偏好涨潮',rock:'满潮前后 2 小时最好'};
@@ -890,7 +892,7 @@ function wave(sp,h,dh){const D=Mk(sp),ex=sp.ex||0,sep=D.sh&&D.sh.length;
  if(big&&ex>=2)P=Math.max(P,he>=.6?12:6);
  // 用户经验：外海 1.2m 以下一般都能钓，最多“有浪，注意”；岸边很深的礁（sp.deep，如 Boora、Potter）浪到跟前才抬高，要算重一级
  const deep=!!sp.deep&&he>=.6;if(deep){if(P<30)P=Math.min(29,P*1.5)}else if(Math.round(H*10)<12)P=Math.min(P,11.9);
- const e=P<6?1:P<12?1-.25*(P-6)/6:P<20?.75-.4*(P-12)/8:P<30?.35-.3*(P-20)/10:0;
+ let e=P<6?1:P<12?1-.25*(P-6)/6:P<20?.75-.4*(P-12)/8:P<30?.35-.3*(P-20)/10:0;if(sp.high&&P<30)e=1-(1-e)/2;/* 高台礁石（sp.high）：浪的扣分减半，提醒不变 */
  const lv=P<6?(he<.6?'平稳':'有浪'):P<12?'有浪，注意':P<20?'浪大，小心':P<30?'很危险':'别下礁';
  const tip=P>=30?'浪太大，这个时段别来这里。':P>=20?'浪会冲上礁台，建议换有遮挡的点。':P>=12?'礁边会被浪打到，没把握就换有遮挡的点。':big&&he<.6?'外海浪大，这里有遮挡，但隔一阵可能有大浪绕进来。':P>=6?'会有浪涌上来，站高一点，别站湿的礁石。':he>=.6?'浪不算大，一般可以钓，别站太靠边。':'浪小，一般可以钓。';
  // “危险”标签：站位正对东边外海，浪又从东边（东北到东南）直冲过来；浪小（一般可以钓）时不标
@@ -987,7 +989,7 @@ const MAP={};
 const r1=v=>Math.round(v*10)/10;
 function mapInit(){if(!window.L)return;
  const m=L.map('map',{zoomSnap:.5,zoomControl:false,attributionControl:false});m.fitBounds([[-33.866,151.205],[-33.797,151.292]],fitPad());MAP.m=m;window.isoMap=m;
- MAP.pins=L.layerGroup().addTo(m);MAP.dp=L.layerGroup().addTo(m);
+ /* 卫星图里还没有的码头：按 OpenStreetMap 的形状画轮廓 */[[[-34.00397,151.21777],[-34.00271,151.21693],[-34.00270,151.21691],[-34.00218,151.21657],[-34.00215,151.21664],[-34.00253,151.21690],[-34.00255,151.21688],[-34.00256,151.21695],[-34.00283,151.21713],[-34.00284,151.21712],[-34.00287,151.21711],[-34.00288,151.21710],[-34.00393,151.21780],[-34.00395,151.21781]],[[-33.98785,151.23018],[-33.98735,151.22979],[-33.98736,151.22976],[-33.98705,151.22947],[-33.98714,151.22871],[-33.98706,151.22870],[-33.98698,151.22955],[-33.98782,151.23022]]].forEach(q=>L.polygon(q,{color:'#fff',weight:1.5,opacity:.95,fillColor:'#d9d4c7',fillOpacity:.85}).bindTooltip('Kamay 码头（卫星图较旧，还没有）',{className:'cl'}).addTo(m));MAP.pins=L.layerGroup().addTo(m);MAP.dp=L.layerGroup().addTo(m);
  m.on('contextmenu',e=>{MAP.ctx=e.latlng;L.popup().setLatLng(e.latlng).setContent('<button type="button" class="sethome">把这里设为家（车程出发点）</button>').openOn(m)});
  setTimeout(()=>{if(DS.lim)drvStart();else drawHome()},0);
 
@@ -1064,6 +1066,7 @@ function drawDeep(st,a,b,wb,P0,sibs,sp){MAP.dp.clearLayers();if(!st)return;const
  L.circleMarker(S0,{radius:4,color:'#1b1c1d',fillColor:'#fff',fillOpacity:1,weight:1.5}).bindTooltip('钓座（最近的岸边水格）',{className:'cl'}).addTo(MAP.dp);
  L.circle(S0,{radius:20,color:A,weight:1,fill:false,dashArray:'3 4'}).bindTooltip('20m',{className:'cl'}).addTo(MAP.dp);
  L.circle(S0,{radius:100,color:A,weight:1.2,fill:false,dashArray:'6 6'}).bindTooltip('100m',{className:'cl'}).addTo(MAP.dp);
+ if(sp&&sp.arc&&WB[sp.id]==null){const[p,q]=sp.arc,ps=[S0];for(let x=p;x<q;x+=6)ps.push(offLL(S0,100,x));ps.push(offLL(S0,100,q));L.polygon(ps,{stroke:false,fillColor:A,fillOpacity:.16}).bindTooltip('这一片都能抛',{className:'cl'}).addTo(MAP.dp)}
  const casts=[{a,b,wb}].concat(sibs||[]),multi=casts.length>1;
  // 碰到岸就截断：线和 100m 标签只画到岸边
  const dOf=(p,i)=>Math.min(i?100:20,p&&p.cut||1e9),lnEnd=c=>Math.min(100,c.b&&c.b.cut||1e9),labOf=(p,i)=>!p||p.land?'朝岸上，没有水':p.cut&&p.cut<(i?100:20)?`内最深 ${p.dep}m（${p.cut}m 处到岸）`:`内最深 ${p.dep}m`;
@@ -1096,7 +1099,7 @@ function updateInfo(){const d=$('insp'),i=MAP.rows?MAP.rows.findIndex(r=>r.sp.id
  const r=MAP.rows[i],sp=r.sp,b=r.best,fa=floatAdv(sp,b.h,b),dh=b.dh,sd=side(sp,b.h);
  const tide=Math.abs(dh)<0.25?'满潮':dh<0?`满潮前 ${(-dh).toFixed(1)}h`:`满潮后 ${dh.toFixed(1)}h`;
  const wc=b.wl==='顺风'?'ok':b.wl==='侧风'?'wa':'no';
- const tg=[b.wv.dg?'<span class="tg dg" title="站位正对东边外海，浪直接冲过来">危险</span>':'',easyOK(sp,b)?`<span class="tg ez2" title="不用上礁石；有浪时这个标会自动消失">新手建议·${sp.easy}</span>`:'',`<span class="tg ${wc}">${b.wl}</span>`,sp.src==='E'?'<span class="tg">水深估计</span>':'',sp.res?'<span class="tg wa">保护区·只钓鱼类</span>':'',sp.pen?'<span class="tg wa">企鹅区</span>':'',sp.z==='w'?'<span class="tg no">只能放生</span>':'',b.wv.P>=12?'<span class="tg no">浪大</span>':b.wv.P>=6?'<span class="tg wa">有浪</span>':'',sp.ex===3?'<span class="tg">外海</span>':sp.ex===2?'<span class="tg">外港口</span>':'',b.wv.long?'<span class="tg wa">长周期涌浪·防偶发大浪</span>':'',LJ.includes(sp.a)&&!sp.pier?'<span class="tg no">必须穿救生衣</span>':sp.ex>=2?'<span class="tg wa">建议穿救生衣</span>':''].join('');
+ const tg=[b.wv.dg?'<span class="tg dg" title="站位正对东边外海，浪直接冲过来">危险</span>':'',easyOK(sp,b)?`<span class="tg ez2" title="不用上礁石；有浪时这个标会自动消失">新手建议·${sp.easy}</span>`:'',`<span class="tg ${wc}">${b.wl}</span>`,sp.src==='E'?'<span class="tg">水深估计</span>':'',sp.res?'<span class="tg wa">保护区·只钓鱼类</span>':'',sp.pen?'<span class="tg wa">企鹅区</span>':'',sp.z==='w'?'<span class="tg no">只能放生</span>':'',b.wv.P>=12?'<span class="tg no">浪大</span>':b.wv.P>=6?'<span class="tg wa">有浪</span>':'',sp.ex===3?'<span class="tg">外海</span>':sp.ex===2&&!sp.inner?'<span class="tg">外港口</span>':'',b.wv.long?'<span class="tg wa">长周期涌浪·防偶发大浪</span>':'',LJ.includes(sp.a)&&!sp.pier?'<span class="tg no">必须穿救生衣</span>':sp.ex>=2?'<span class="tg wa">建议穿救生衣</span>':''].join('');
  const w=r.win,sprd=w.mx-w.mn,ts=tideSide(sp);
  const bars=r.hs.map((x,k)=>`<div class="${x===b?'b':k>=w.a&&k<=w.b?'w':''}" style="height:${w.flat?100:Math.max(6,15+85*(x.s-w.mn)/(sprd||1))}%" title="${Math.round(x.s*100)}"><span>${hm(x.h).slice(0,2)}</span></div>`).join('');
  const chg=w.ev.length?w.ev.map(e=>`<li>${e}</li>`).join(''):'';
@@ -1107,7 +1110,7 @@ function updateInfo(){const d=$('insp'),i=MAP.rows?MAP.rows.findIndex(r=>r.sp.id
  <div class="ih"><span class="irk">${String(i+1).padStart(2,'0')}</span><b>${esc(sp.n)}</b><button type="button" class="ren" data-act="ren" data-id="${sp.id}" title="改名" aria-label="改钓点名字">✎</button></div>
  <div class="big"><div class="hl"><span class="lab">得分</span><b>${r.tot}<small>/100</small></b></div><div><span class="lab">可钓窗口</span><b>${hh(w.ah)}${w.a===w.b?'':`<small>–</small>${hh(w.bh)}`}<small>点</small></b></div><div><span class="lab">20m 内</span><b>${sp.d[0]}<small>m</small></b></div></div>
  <div class="tags">${tg}</div>
- <dl class="kv">${drvMin(sp)!=null?`<dt>车程</dt><dd>开车约 ${drvMin(sp)} 分钟（${DS.org==='here'?'从现在位置':'从家'}，按限速算，不含堵车和停车）</dd>`:''}<dt>风</dt><dd>${dir(b.wd)}风 ${Math.round(b.ws)} km/h（阵风 ${Math.round(b.wg)}），钓座面朝${dir(sp.wb)}，是<b>${b.wl}</b></dd>
+ <dl class="kv">${drvMin(sp)!=null?`<dt>车程</dt><dd>开车约 ${drvMin(sp)} 分钟（${DS.org==='here'?'从现在位置':'从家'}，按限速算，不含堵车和停车）</dd>`:''}<dt>风</dt><dd>${dir(b.wd)}风 ${Math.round(b.ws)} km/h（阵风 ${Math.round(b.wg)}），${sp.arc&&WB[sp.id]==null?`从${dir(sp.arc[0])}到${dir((sp.arc[0]+sp.arc[1])/2)}到${dir(sp.arc[1]%360)}都能抛，这时朝<b>${dir(b.cw)}</b>抛最合适`:`钓座面朝${dir(sp.wb)}`}，是<b>${b.wl}</b></dd>
  <dt>这一场</dt><dd><b>${sum}</b>${chg?`<ul class="ev">${chg}</ul>`:''}</dd>
  <dt>涨退</dt><dd><b>${ts.p==='都可'?'涨退都可以':'钓'+ts.p}</b>：${ts.why}</dd>
  <dt>潮</dt><dd>${sp.tmode==='ebbmid'?'按你的经验：退潮中段（Fort Denison 退到 1m 左右、退流最急）最好，涨潮差一些':sp.tmode==='flood'?'按实钓经验：满潮前 2 小时到满潮最好，开始退潮后很快没鱼':TK[tideKind(sp)]}。${hm(b.h)} ${tide}，${b.rising?'涨潮中':'退潮中'}</dd>
@@ -1159,7 +1162,7 @@ function init(){prep();const now=new Date(),today=`${now.getFullYear()}-${String
  const sel=$('day'),cur=sel.value;sel.innerHTML=list.map(d=>{const w='日一二三四五六'[new Date(d+'T12:00').getDay()];return`<option value="${d}">${d.slice(5)} 周${w}</option>`}).join('');
  sel.value=list.includes(cur)?cur:(now.getHours()>=5&&list[1]?list[1]:list[0]);render()}
 // 范围筛选：内湾＝悉尼港（Port Jackson）里面；外海＝其他（含植物学湾）
-const inHarbour=sp=>(sp.ex||0)<3&&sp.lat>-33.88&&sp.lng<151.30;
+const inHarbour=sp=>!!sp.inner||(sp.ex||0)<3&&sp.lat>-33.88&&sp.lng<151.30;
 // 新手按钮：只看新手点，这时不管内湾／外海的选择；重新选范围就退出
 let EZ=false;try{EZ=localStorage.getItem('iso_easy')==='1'}catch(e){}
 function setEZ(v){EZ=v;try{localStorage.setItem('iso_easy',v?'1':'0')}catch(e){}}
