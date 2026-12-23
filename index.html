@@ -399,6 +399,7 @@ const ASSET={bathy:'',water:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAD8AAA
                 {
                     "id":  "fo_vauclusepin",
                     "tmode":  "flood",
+                    "rig":  "全游动也上鱼，但半游动上得更多：母线 1.7m、子线 1.5m，子线自然飘。",
                     "tp":  {"p":"涨","why":"实钓经验：几次有鱼都在涨潮到满潮前后，退潮后就没鱼了。"},
                     "n":  "Parsley Bay",
                     "a":  "Vaucluse",
@@ -1106,7 +1107,7 @@ function updateInfo(){const d=$('insp'),i=MAP.rows?MAP.rows.findIndex(r=>r.sp.id
  <dt>潮</dt><dd>${sp.tmode==='ebbmid'?'按你的经验：退潮中段（Fort Denison 退到 1m 左右、退流最急）最好，涨潮差一些':sp.tmode==='flood'?'按实钓经验：满潮前 2 小时到满潮最好，开始退潮后很快没鱼':TK[tideKind(sp)]}。${hm(b.h)} ${tide}，${b.rising?'涨潮中':'退潮中'}</dd>
  <dt>浪</dt><dd>外海 <b>${b.wv.H.toFixed(1)}m，间隔 ${Math.round(b.wv.HT)} 秒</b>，从${dir(b.wv.HD)}来${b.wv.big?'，<b>大浪</b>':''}<br>这个站位：<b>${b.wv.lv}</b>。${b.wv.tip}<br><b>做钓前请先在高处观察海浪，浪大就别下。</b></dd>
  <dt>水深</dt><dd>20m 内约 ${sp.d[0]}m，100m 内约 ${sp.d[1]}m（朝${dir(sp.wb)}抛）<br><small>在地图上拖抛竿线末端的白圆点可以改方向。${WB[sp.id]!=null?' <button type="button" class="wbr" data-act="wb-reset" data-id="'+sp.id+'">恢复原来的方向</button>':''}</small></dd>
- <dt>浮漂</dt><dd><b>${fa[0]}</b><br>${hm(b.h)} ${fa[2]}，实际水深约 ${fa[1].toFixed(1)}m。${fa[3].join("；")}。${fa[4].length?`<br>${fa[4].join("。<br>")}。`:""}</dd>
+ <dt>浮漂</dt><dd>${sp.rig?`<b>实钓经验</b>：${sp.rig}<br>按现在的风和流算：`:""}<b>${fa[0]}</b><br>${hm(b.h)} ${fa[2]}，实际水深约 ${fa[1].toFixed(1)}m。${fa[3].join("；")}。${fa[4].length?`<br>${fa[4].join("。<br>")}。`:""}</dd>
  ${D.sea?`<dt>观测站</dt><dd>${stnTxt(sp)}</dd>`:''}${sd?`<dt>站位</dt><dd>${sd}</dd>`:''}</dl>
  ${b.ban?`<p class="ban">${b.ban}</p>`:''}
  <div class="sec"><h4>各小时得分</h4><div class="hrs">${bars}</div></div>
