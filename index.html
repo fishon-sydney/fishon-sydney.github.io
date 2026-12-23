@@ -713,7 +713,11 @@ const S=[
 {id:'boora',n:'Boora Point（Malabar 南）',a:'Malabar',lat:-33.968652,lng:151.265948,wb:90,wbAuto:1,k:'point',d:[4,10],src:'E',up:0,ex:3,z:'e',note:''},
 {id:'capebanks',n:'Cape Banks',a:'La Perouse',lat:-34.001736,lng:151.249168,wb:110,wbAuto:1,k:'point',d:[4,12],src:'E',up:0,ex:3,z:'e',res:1,note:'Cape Banks 水生保护区：只钓鱼类，禁采无脊椎动物（出发前查 DPI 确认）。'},
 {id:'bareisland',n:'Bare Island（La Perouse）',a:'La Perouse',lat:-33.991801,lng:151.232043,wb:180,wbAuto:1,k:'rock',d:[4,10],src:'E',up:0,ex:2,z:'e',note:'过桥上岛，湾口位置，东南涌浪进湾时注意。'},
-{id:'henryhead',n:'Henry Head',a:'La Perouse',lat:-33.998609,lng:151.238282,wb:180,wbAuto:1,k:'point',d:[4,12],src:'E',up:0,ex:3,z:'e',note:'湾口南向礁台，步行较远。'}
+{id:'henryhead',n:'Henry Head',a:'La Perouse',lat:-33.998609,lng:151.238282,wb:180,wbAuto:1,k:'point',d:[4,12],src:'E',up:0,ex:3,z:'e',note:'湾口南向礁台，步行较远。'},
+{id:'kamaykurnell',easy:'码头',pier:1,n:'Kamay 码头（Kurnell）',a:'Kurnell',lat:-34.00222,lng:151.21660,wb:330,wbLock:1,k:'wharf',d:[3,5],src:'E',up:240,ex:2,z:'e',note:'官方允许钓鱼（Transport for NSW）。船靠泊时靠船那一段不能钓；不能在码头上杀鱼，钩线要带走。有钓友上过 kingfish 和 trevally，也有连续两个早上没口。'},
+{id:'kamaylaperouse',easy:'码头',pier:1,n:'Kamay 码头（La Perouse）',a:'La Perouse',lat:-33.98712,lng:151.22878,wb:270,wbLock:1,k:'wharf',d:[3,5],src:'E',up:330,ex:1,z:'e',note:'官方允许钓鱼（Transport for NSW）。船靠泊时靠船那一段不能钓；不能在码头上杀鱼，钩线要带走。码头上有墨鱼的墨迹，还没查到渔获记录。'},
+{id:'sawmillers',easy:'海堤草地',n:'Sawmillers Reserve',a:'McMahons Point',lat:-33.8470,lng:151.20227,wb:255,wbLock:1,k:'rock',d:[5,10],src:'E',up:280,ex:0,z:'w',note:'市议会文件说这里很多人钓鱼，没查到具体渔获。Berrys Bay 施工公告写到 2027 年 8 月左右，去之前看看有没有围起来。'},
+{id:'mannspoint',easy:'海堤步道',n:'Manns Point 海堤',a:'Greenwich',lat:-33.84286,lng:151.18554,wb:200,wbLock:1,k:'rock',d:[6,13],src:'E',up:280,ex:0,z:'w',note:'探路点：没查到渔获记录，能不能钓以现场牌子为准。'}
 ];
 // ---- 用户自己的 Fish on 列表（只在本地版注入）
 if(ASSET.fishon){const F=ASSET.fishon;
@@ -1043,8 +1047,10 @@ function openRays(st){const R0=st.G,O=[[0,0],[2,0],[-2,0],[0,2],[0,-2]].filter((
     if(!R||(lw<-50&&Math.abs(v-1)<.01)){const sea=lw<-50||(c<0?la<-34.05:lo>151.29);f=sea&&(c>0?north(la,lo,s,c):b<=195)?-1:d;break}
     if(!(v<0)){l+=10;if(l>=30){f=d-20;break}}else{l=0;lw=v}}
    if(f<0){best=-1;break}best=Math.max(best,f)}out.push(best)}return out}
+// 伸到海里的码头（sp.pier）：站位就是钉子所在的水格，不拉回岸边
+function pierSt(sp){if(!sp.pier)return null;const[x,y]=gi(sp.lat,sp.lng);return gv(x,y)<0?{x,y,ds:0,G,off:0}:null}
 function demSpots(){S.forEach(sp=>{G=gridFor(sp.lat,sp.lng);if(!G)return;
- if(!sp.opn){const o=sp.wbO,w=o.wbAuto?null:o.wb,s0=stand(sp.lat,sp.lng,60,w,-0.9)||stand(sp.lat,sp.lng,150,w);if(s0){sp.opn=openRays(s0);const q=ring(s0,0,50);sp.deep=sp.ex===3&&!!q&&q.dep>=8.8}}const st=stand(sp.lat,sp.lng,60,sp.wbAuto?null:sp.wb,-0.9)||stand(sp.lat,sp.lng,150,sp.wbAuto?null:sp.wb);if(!st)return;
+ if(!sp.opn){const o=sp.wbO,w=o.wbAuto?null:o.wb,s0=pierSt(sp)||stand(sp.lat,sp.lng,60,w,-0.9)||stand(sp.lat,sp.lng,150,w);if(s0){sp.opn=openRays(s0);const q=ring(s0,0,50);sp.deep=sp.ex===3&&!!q&&q.dep>=8.8}}const st=pierSt(sp)||stand(sp.lat,sp.lng,60,sp.wbAuto?null:sp.wb,-0.9)||stand(sp.lat,sp.lng,150,sp.wbAuto?null:sp.wb);if(!st)return;
  {let sx=0,sy=0;const R=7;for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const v=gv(st.x+i,st.y+j);if(!(v<0))continue;const dx=i*G.mx,dy=-j*G.my,ds=Math.hypot(dx,dy);if(ds<10||ds>70)continue;const w=Math.min(20,Math.max(.5,cdD(v)))/ds;sx+=dx/ds*w;sy+=dy/ds*w}
   const uw=AHO[sp.id]&&AHO[sp.id].wb;
   if(uw!=null&&!sp.wbLock){sp.wb=uw}else if(sx||sy){const aw=Math.round((Math.atan2(sx,sy)*180/Math.PI+360)%360);if(sp.wbAuto)sp.wb=aw;else if(!sp.wbLock&&angD(aw,sp.wb)>60){sp.wb0=sp.wb;sp.wb=aw;sp.wbFix=1}}}
@@ -1090,7 +1096,7 @@ function updateInfo(){const d=$('insp'),i=MAP.rows?MAP.rows.findIndex(r=>r.sp.id
  const r=MAP.rows[i],sp=r.sp,b=r.best,fa=floatAdv(sp,b.h,b),dh=b.dh,sd=side(sp,b.h);
  const tide=Math.abs(dh)<0.25?'满潮':dh<0?`满潮前 ${(-dh).toFixed(1)}h`:`满潮后 ${dh.toFixed(1)}h`;
  const wc=b.wl==='顺风'?'ok':b.wl==='侧风'?'wa':'no';
- const tg=[b.wv.dg?'<span class="tg dg" title="站位正对东边外海，浪直接冲过来">危险</span>':'',easyOK(sp,b)?`<span class="tg ez2" title="不用上礁石；有浪时这个标会自动消失">新手建议·${sp.easy}</span>`:'',`<span class="tg ${wc}">${b.wl}</span>`,sp.src==='E'?'<span class="tg">水深估计</span>':'',sp.res?'<span class="tg wa">保护区·只钓鱼类</span>':'',sp.pen?'<span class="tg wa">企鹅区</span>':'',sp.z==='w'?'<span class="tg no">只能放生</span>':'',b.wv.P>=12?'<span class="tg no">浪大</span>':b.wv.P>=6?'<span class="tg wa">有浪</span>':'',sp.ex===3?'<span class="tg">外海</span>':sp.ex===2?'<span class="tg">外港口</span>':'',b.wv.long?'<span class="tg wa">长周期涌浪·防偶发大浪</span>':'',LJ.includes(sp.a)?'<span class="tg no">必须穿救生衣</span>':sp.ex>=2?'<span class="tg wa">建议穿救生衣</span>':''].join('');
+ const tg=[b.wv.dg?'<span class="tg dg" title="站位正对东边外海，浪直接冲过来">危险</span>':'',easyOK(sp,b)?`<span class="tg ez2" title="不用上礁石；有浪时这个标会自动消失">新手建议·${sp.easy}</span>`:'',`<span class="tg ${wc}">${b.wl}</span>`,sp.src==='E'?'<span class="tg">水深估计</span>':'',sp.res?'<span class="tg wa">保护区·只钓鱼类</span>':'',sp.pen?'<span class="tg wa">企鹅区</span>':'',sp.z==='w'?'<span class="tg no">只能放生</span>':'',b.wv.P>=12?'<span class="tg no">浪大</span>':b.wv.P>=6?'<span class="tg wa">有浪</span>':'',sp.ex===3?'<span class="tg">外海</span>':sp.ex===2?'<span class="tg">外港口</span>':'',b.wv.long?'<span class="tg wa">长周期涌浪·防偶发大浪</span>':'',LJ.includes(sp.a)&&!sp.pier?'<span class="tg no">必须穿救生衣</span>':sp.ex>=2?'<span class="tg wa">建议穿救生衣</span>':''].join('');
  const w=r.win,sprd=w.mx-w.mn,ts=tideSide(sp);
  const bars=r.hs.map((x,k)=>`<div class="${x===b?'b':k>=w.a&&k<=w.b?'w':''}" style="height:${w.flat?100:Math.max(6,15+85*(x.s-w.mn)/(sprd||1))}%" title="${Math.round(x.s*100)}"><span>${hm(x.h).slice(0,2)}</span></div>`).join('');
  const chg=w.ev.length?w.ev.map(e=>`<li>${e}</li>`).join(''):'';
