@@ -120,6 +120,14 @@ dialog#safe{max-width:min(330px,calc(100vw - 48px));max-height:calc(100dvh - 24p
 .ez{display:inline-block;font:500 10px/1.5 var(--mono);color:#fff;background:var(--ok);border-radius:3px;padding:0 4px;margin-right:5px;vertical-align:1px}.tg.dg{color:#fff;background:var(--bad);border-color:var(--bad);font-weight:700}
 .tg.ez2{color:#fff;background:var(--ok);border-color:var(--ok)}
 #bE{color:var(--ok);border-color:var(--ok);font-weight:500;white-space:nowrap;flex:none}#bE[aria-pressed=true]{background:var(--ok);color:#fff}#bE[aria-pressed=true]~.grp #zone{opacity:.4}
+.wx{position:absolute;z-index:1;top:calc(100% + 8px);left:calc(var(--lw) + var(--g));right:calc(var(--rw) + var(--g));margin:0 auto;width:fit-content;max-width:min(560px,calc(100% - var(--lw) - var(--rw) - 2*var(--g)));box-sizing:border-box;padding:7px 12px;border-radius:8px;background:var(--bad);color:#fff;font-size:12.5px;line-height:1.5;box-shadow:0 4px 14px rgb(0 0 0/.25)}.wx.l1{background:#fff3d6;color:#7a3d04}.wx[hidden]{display:none}.wx b{margin-right:6px}.wx a{color:inherit;white-space:nowrap}
+/* 强天气动画：地图被风吹跑，再弹警报 */
+body.gale{background:#4d575f;overflow:hidden}body.gale #map{visibility:hidden}body.gale .panel,body.gale .tabs,body.gale .bottom{opacity:0;pointer-events:none;transition:opacity .5s .7s}
+#gale{position:fixed;inset:0;z-index:3000;overflow:hidden}#gale[hidden]{display:none}#gale .gw{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax}
+#gale i{position:absolute;left:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgb(255 255 255/.85));animation:gale linear infinite;transform:translateX(-60vmax)}
+@keyframes gale{to{transform:translateX(200vmax)}}
+#alarm{max-width:min(340px,calc(100vw - 40px));border:0;border-radius:12px;padding:0 18px 16px;overflow:hidden;font-size:13px;line-height:1.6;box-shadow:0 18px 50px rgb(0 0 0/.45)}#alarm::backdrop{background:rgb(0 0 0/.15)}
+#alarm .ab{margin:0 -18px 14px;padding:8px 18px;background:var(--bad);color:#fff;font:500 13px var(--mono);letter-spacing:.08em}#alarm h2{font:700 19px/1.35 var(--sans);margin:0 0 8px}#alarm p{margin:0 0 8px}#alarm .big2{color:var(--bad);font-weight:700;font-size:14.5px}#alarm button{width:100%;height:42px;font-size:14px;margin-top:4px}
 .tabs{display:none}
 @media(max-width:900px),(max-height:700px){
  :root{--tab:56px;--sheet:32vh;--sb:env(safe-area-inset-bottom)}
@@ -164,6 +172,7 @@ dialog#safe{max-width:min(330px,calc(100vw - 48px));max-height:calc(100dvh - 24p
  .leaflet-bottom{bottom:calc(var(--tab) + var(--sb))}
  dialog{max-width:min(680px,calc(100vw - 24px));padding:18px}
  .topbar{z-index:1101}
+ .wx{left:8px;right:8px;max-width:calc(100% - 16px);font-size:12px;padding:6px 10px}
  .list,.right,.bottom{scrollbar-width:none}.list::-webkit-scrollbar,.right::-webkit-scrollbar,.bottom::-webkit-scrollbar{display:none}
 }
 /* 竖屏：弹出面板约占屏高三分之一，字和间距收小，地图多露一些 */
@@ -182,6 +191,7 @@ dialog#safe{max-width:min(330px,calc(100vw - 48px));max-height:calc(100dvh - 24p
  .topbar{padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
  .grp{left:calc(8px + env(safe-area-inset-left));right:auto;width:344px}
  .tabs{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+ .wx{left:calc(var(--sw) + 16px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));max-width:none}
  .left,.right,.bottom{top:calc(var(--tb) + 8px);bottom:calc(var(--tab) + var(--sb) + 8px);left:calc(8px + env(safe-area-inset-left));right:auto;width:var(--sw);height:auto;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgb(0 0 0/.28)}.left{overflow:hidden}
  .bottom{padding-top:4px}
  .left::before,.right::before,.bottom::before{display:none}
@@ -233,6 +243,7 @@ dialog#safe{max-width:min(330px,calc(100vw - 48px));max-height:calc(100dvh - 24p
   <button type="button" class="ghost" id="aboutBtn">说明</button>
  </div>
  <div class="stat" id="stat"><i></i>—</div>
+ <div class="wx" id="wx" role="status" hidden></div>
 </header>
 
 <div id="map" role="application" aria-label="港内水深地图"></div>
@@ -276,10 +287,17 @@ dialog#safe{max-width:min(330px,calc(100vw - 48px));max-height:calc(100dvh - 24p
  <p>遇险打 <b>000</b>。</p>
  <button type="button" id="safeOk">知道了</button>
 </dialog>
+<div id="gale" aria-hidden="true" hidden></div>
+<dialog id="alarm" aria-labelledby="alarmH">
+ <div class="ab">强天气警报</div>
+ <h2 id="alarmH">今天不建议钓鱼</h2>
+ <div id="alarmT"></div>
+ <button type="button" id="alarmOk" autofocus>知道了</button>
+</dialog>
 <dialog id="about">
 <h2>[怎么算的]</h2>
 <ul>
-<li><b>风（40%）</b>：按抛竿方向算，顺风（从背后吹向水面）最好，侧风次之，顶风（迎面吹来）最差。顺风只代表好抛，风大时站在礁边会被往海里推；风速低于 8 km/h 时哪个方向都行；阵风超过 40 km/h 扣分。</li>
+<li><b>风（40%）</b>：按抛竿方向算，顺风（从背后吹向水面）最好，侧风次之，顶风（迎面吹来）最差。顺风只代表好抛，风大时站在礁边会被往海里推；风速低于 8 km/h 时哪个方向都行；阵风超过 40 km/h 扣分。</li><li><b>强天气</b>：阵风 60 km/h 以上、平均风 40 km/h 以上，或预报有雷雨，就标“别去”，分数只剩三成；阵风 50 以上或平均风 35 以上标“风大”，分数打八折。顶上的横幅按过半的钓点算，每个点自己的情况看详情。这是按天气预报算的，不是官方警告，出门前请看 BoM。</li>
 <li><b>潮（30%）</b>：黑鲷看潮不看时间——满潮前 2 小时到满潮后 2 小时最好；小湾和沙滩偏好涨潮，岬角涨退都钓。转潮后流缝换到岬角另一侧。</li>
 <li><b>水深（20%）</b>：钓座外 20m 内越深越好，有快速落差（カケアガリ）加分。水深是按海底地形图算的钓座外 20m 内和 100m 内最深值，只供参考。有政府实测（NSW 激光雷达、多波束）的地方用实测，其余用 Wilson &amp; Power 2018 的数据推算；紧贴岸边的地方会偏浅，实际可能更深。</li>
 <li><b>浪（内湾 10%，外港口 20%，外海 30%）</b>：页面写的「外海几米，间隔几秒」是涌浪加风浪的总浪高；外海 1.2m 以上、间隔超过 10 秒就算大浪：外海和外港口的点，浪能打到的至少标“浪大”并扣分，有遮挡的也标“有浪”。算分时涌浪和风浪分开算。按站位打折，跟抛竿方向无关：从站位往四周看，哪些方向直通外海、哪些被岬角和陆地挡住，浪从开阔的方向来算全额，被挡住的打折；周期越长越会绕过岬角，折扣越少。港内涌浪衰减很大。危险度按「浪高² × 周期」算，满潮再加 20%；离岸 50m 内就有约 9m 深的外海礁（比如 Boora、Potter Point），浪到跟前才突然抬高，再加 50%；浪不大时不扣分，越大扣得越多，太大直接判“别下礁”。偶发最大浪约是预报浪高的 1.8 倍。Randwick 一带（Clovelly 到 La Perouse）礁石钓法规要求必须穿救生衣。</li><li><b>规则</b>：企鹅保护区 7 月 1 日–2 月 28 日日落到日出禁钓；North Harbour 保护区只能手线钓鱼类、禁捕鱿鱼；大桥以西二噁英超标，鱼一律放生。</li>
@@ -820,6 +838,25 @@ function win(){if($('ses').value==='now'&&D.days.includes(todayStr())&&$('day').
 function penBan(h,sr,ss){const m=new Date(h*36e5).getUTCMonth();const season=m>=6||m<=1;return season&&(h<sr||h>ss)}
 // 能朝一大片方向抛的码头（sp.arc：顺时针从哪到哪）：按当时的风挑最顺的方向；自己拖过方向就用自己的
 function castDir(sp,wd){if(!sp.arc||WB[sp.id]!=null)return sp.wb;const[p,q]=sp.arc,to=(wd+180)%360;return(to-p+360)%360<=q-p?to:ad(to,p)<=ad(to,q)?p:q%360}
+// 强天气：2＝别去（阵风 60 以上、平均风 40 以上，或雷雨），1＝小心（阵风 50 以上或平均风 35 以上）
+const stormAt=h=>{if(!D.wc)return false;const i=Math.round(h-T0),c=k=>D.wc[k]>=95;return c(i)||(c(i-1)&&c(i+1))}; // 两小时雷雨中间夹的一小时也算
+const wxLv=(ws,wg,st)=>st||wg>=60||ws>=40?2:wg>=50||ws>=35?1:0;
+const wxWhy=L=>[L.some(x=>wxLv(x.ws,x.wg,false)===2)||!L.some(x=>x.st)?'强风':'',L.some(x=>x.st)?'雷雨':''].filter(Boolean).join('加');
+const hrsTxt=L=>{const g=[];L.forEach(x=>{const e=g[g.length-1];if(e&&x.h-e[1]<1.5)e[1]=x.h;else g.push([x.h,x.h])});return g.map(([a,b])=>a===b?`${hh(a)} 点`:`${hh(a)}–${hh(b)} 点`).join('、')};
+const gustMax=L=>Math.round(Math.max(...L.map(x=>x.wg)));
+// 一个点这一场的强天气说明（没有就是空）
+function wxSpot(hs){const L=hs.filter(x=>x.wx===2),M=L.length?L:hs.filter(x=>x.wx===1);if(!M.length)return'';
+ return L.length?`${hrsTxt(L)}有${wxWhy(L)}（阵风最大 ${gustMax(L)} km/h），${L.length===hs.length?'这一场别去':'这段时间别钓'}。`:`${hrsTxt(M)}风大（阵风最大 ${gustMax(M)} km/h），小心，别站在礁边。`}
+// 顶上的横幅：过半的点都碰到才算
+function wxBanner(rows,hours){const el=$('wx');let L=[];if(rows.length)hours.forEach((h,k)=>{const a=rows.map(r=>r.hs[k]).sort((p,q)=>p.wx-q.wx);const lv=a[Math.floor(a.length/2)].wx;if(lv)L.push({h,wx:lv,ws:Math.max(...a.map(x=>x.ws)),wg:Math.max(...a.map(x=>x.wg)),st:a[0].st})});
+ const bad=L.filter(x=>x.wx===2);let s='',c='';
+ if(bad.length){s=`<b>${wxWhy(bad)}，${bad.length===hours.length?'这一场别去钓鱼':hrsTxt(bad)+'别钓'}</b>阵风最大 ${gustMax(bad)} km/h。${bad.some(x=>x.st)?'鱼竿会引雷。':''}`}
+ else{
+  // 现在平静但几小时内要变天：提前说
+  let N=[];if($('ses').value==='now'){const W=Wk(MID);for(let h=hours[hours.length-1]+1,k=0;k<4;k++,h++){const ws=at(W.ws,T0,h),wg=at(W.wg,T0,h),st=stormAt(h);if(wxLv(ws,wg,st)===2)N.push({h,ws,wg,st})}}
+  if(N.length){c=' l1';s=`<b>${hh(N[0].h)} 点起有${wxWhy(N)}，提前收竿</b>阵风最大 ${gustMax(N)} km/h。`}
+  else if(L.length){c=' l1';s=`<b>风大，小心</b>${hrsTxt(L)}阵风最大 ${gustMax(L)} km/h，别站在礁边。`}}
+ el.className='wx'+c;el.hidden=!s;el.innerHTML=s?s+' 这是预报，出门前看 <a href="https://www.bom.gov.au/" target="_blank" rel="noopener">BoM 官方警告</a>':''}
 function score(sp,h,ext,sr,ss){
  const WX=Wk(sp),ws=at(WX.ws,T0,h),wd=atDir(WX.wd,T0,h),wg=at(WX.wg,T0,h),wh=at(Mk(sp).wh,M0,h)||0;
  const cw=castDir(sp,wd),a=ad(wd,(cw+180)%360);let w,wl;
@@ -841,8 +878,9 @@ function score(sp,h,ext,sr,ss){
  const n=Math.max(sp.d[0],sp.d[1]*.6),f=sp.d[1];let dp=n>=8?1:n>=5?.8:n>=3?.6:.45;if(f>=10&&n<8)dp+=.1;if(sp.src==='E')dp*=.9;
  const wv=wave(sp,h,dh);let e=wv.e,ban=wv.ban,he=wv.he;
  let s=sp.ex===3?.3*cl(w)+.25*t+.15*cl(dp)+.3*e:sp.ex===2?.35*cl(w)+.3*t+.15*cl(dp)+.2*e:.4*cl(w)+.3*t+.2*cl(dp)+.1*e;
+ const st=stormAt(h),wx=wxLv(ws,wg,st);s*=wx===2?.3:wx?.8:1;
  if(ban)s=0;if(sp.pen&&penBan(h,sr,ss)){s=0;ban='企鹅区禁钓时段'}
- return{s,w,wl,cw,ws,wd,wg,t,dh,rising,fl,dp,wh,he,wv,ban}}
+ return{s,wx,st,w,wl,cw,ws,wd,wg,t,dh,rising,fl,dp,wh,he,wv,ban}}
 // ---- 每个点自己的潮偏好
 function tideKind(sp){const bay=sp.k==='beach'||sp.k==='wharf';return sp.d[0]<3?'shallow':sp.k==='point'?'point':sp.d[0]>=6?'deep':bay?'bay':'rock'}
 const TK={shallow:'浅点（20m 内不到 3m）：只在满潮前后 1.5 小时好钓',point:'岬角：一半看满潮，一半看流速，流最急的时段最好',deep:'深点：涨退都能钓，满潮前后稍好',bay:'小湾/码头：满潮前后最好，偏好涨潮',rock:'满潮前后 2 小时最好'};
@@ -864,6 +902,7 @@ function windowInfo(r){const hs=r.hs,mx=r.best.s,mn=Math.min(...hs.map(x=>x.s)),
   if(c.wl!==p.wl)ev.push(dir(c.wd)!==dir(p.wd)?`${t}起风从${dir(p.wd)}转${dir(c.wd)}，对这里从${p.wl}变成${c.wl}`:`${t}起风向略偏（仍是${dir(c.wd)}风），对这里从${p.wl}变成${c.wl}`);
   else if(Math.abs(c.ws-p.ws)>=8)ev.push(`${t}起风${c.ws>p.ws?'变大':'变小'}到 ${Math.round(c.ws)} km/h`);
   if(c.wv.lv!==p.wv.lv)ev.push(`${t}起浪变${c.wv.P>p.wv.P?'大':'小'}（${c.wv.lv}）`);
+  if((c.wx===2)!==(p.wx===2))ev.push(c.wx===2?`${t}起有${wxWhy([c])}，别钓`:`${t}起${wxWhy([p])}减弱`);
   if(!!c.ban!==!!p.ban)ev.push(c.ban?`${t}起${c.ban}`:`${t}起可以下礁`)}
  return{a,b,ah:hs[a].h,bh:hs[b].h,mx,mn,flat:mx-mn<.05,ev}}
 const hh=h=>hm(h).slice(0,2);
@@ -952,7 +991,7 @@ function render(){markTop();
  let rows=S.filter(sp=>zoneOk(sp)&&drvOk(sp)).map(sp=>{
   const ex=exFor(stKey(sp));const hs=hours.map(h=>({h,...score(sp,h,ex,sr,ss)}));const best=hs.reduce((a,b)=>b.s>a.s?b:a);
   const mean=hs.reduce((a,b)=>a+b.s,0)/hs.length;const r={sp,hs,best,tot:Math.round((mean*.5+best.s*.5)*100)};r.win=windowInfo(r);return r}).filter(r=>!EZ||easyOK(r.sp,r.best)).sort((a,b)=>b.tot-a.tot);
- $('list').innerHTML=rows.map((r,i)=>{const{sp,best:b}=r;return`<div class="row${i<3?' top3':''}${MAP.sel===sp.id?' sel':''}" data-id="${sp.id}" role="button" tabindex="0"><div class="rk">${String(i+1).padStart(2,'0')}</div><div><div class="nm">${easyOK(sp,b)?'<span class="ez">新手</span>':''}${esc(sp.n)}</div><div class="sub">${b.wl} · ${winTxt(r.win)} ·${sp.d[0]}→${sp.d[1]}m${drvMin(sp)!=null?' · 车程 '+drvMin(sp)+' 分':''}${sp.z==='w'?' · 放生':''}</div></div><div><div class="sc">${r.tot}</div><div class="bar"><i style="width:${r.tot}%"></i></div></div></div>`}).join('');
+ $('list').innerHTML=rows.map((r,i)=>{const{sp,best:b}=r;return`<div class="row${i<3&&b.wx<2?' top3':''}${MAP.sel===sp.id?' sel':''}" data-id="${sp.id}" role="button" tabindex="0"><div class="rk">${String(i+1).padStart(2,'0')}</div><div><div class="nm">${easyOK(sp,b)&&b.wx<2?'<span class="ez">新手</span>':''}${esc(sp.n)}</div><div class="sub">${b.wl} · ${b.wx===2?wxWhy([b])+'别去':winTxt(r.win)} ·${sp.d[0]}→${sp.d[1]}m${drvMin(sp)!=null?' · 车程 '+drvMin(sp)+' 分':''}${sp.z==='w'?' · 放生':''}</div></div><div><div class="sc">${r.tot}</div><div class="bar"><i style="width:${r.tot}%"></i></div></div></div>`}).join('');
  const nv=S.filter(s=>s.src==='U').length;
  const sesN=$('ses').value==='now'?'现在 '+hm(nowH()):$('ses').selectedOptions[0].text.split('（')[0],dayN=$('day').selectedOptions[0]?$('day').selectedOptions[0].text:'';
  $('lt').textContent=`${rows.length} 个点${DRVMSG?' · '+DRVMSG:''}`;qFilter();
@@ -968,7 +1007,7 @@ function render(){markTop();
  const C=[['满潮',hiTimes],['干潮',loTimes],['风',`${dir(atDir(WX.wd,T0,mid))} ${Math.round(av('ws'))} km/h`],['阵风最大',`${Math.round(Math.max(...hours.map(h=>at(WX.wg,T0,h))))} km/h`],['外海浪',`${(at(MX.wh,M0,mid)||0).toFixed(1)}m，间隔 ${Math.round((MX.hp?at(MX.hp,M0,mid):0)||at(MX.wp,M0,mid)||at(MX.sp,M0,mid)||0)} 秒\n从${dir(atDir(MX.wvd,M0,mid)||0)}来`],['水温',`${(at(D.sst,M0,mid)||0).toFixed(1)}°C`],['前 72h 雨量',`${rain.toFixed(1)} mm`],['日出 / 日落',`${hm(sr)} / ${hm(ss)}`]];
  $('cond').innerHTML=C.map(([a,b])=>`<div><span>${a}</span><b class="${b.includes('\n')?'sm':''}" style="white-space:pre-line">${esc(b)}</b></div>`).join('');
  $('src').textContent=(TIDES?`潮汐：BoM ${ST_N[stK]} 官方预报，潮高按最低天文潮（LAT）`:'潮汐：Open-Meteo 模型（没有官方数据）')+(+$('off').value?`，另加潮时修正 ${$('off').value} 分钟`:'')+'。'+(rain>20?'近 3 天雨多，湾内水会浑，鱼往浑水边缘和外港靠。':'')+(D.sea?[obsWind(),obsSea(buoyFor(CUR||MID))].filter(Boolean).map(x=>' 实测：'+x+'。').join(''):'');
- draw(z,h0,h1,sr,ss,ext);MAP.rows=rows;updatePins(rows);updateInfo();
+ draw(z,h0,h1,sr,ss,ext);MAP.rows=rows;wxBanner(rows,hours);updatePins(rows);updateInfo();
 
 }
 function draw(z,h0,h1,sr,ss,ext){const svg=$('chart'),W=svg.clientWidth||800,Hh=Math.max(120,svg.clientHeight||170),pl=30,pr=8,pt=14,pb=40,F='font-family="JetBrains Mono,monospace"',MU='#76787a',INK='#1b1c1d';
@@ -1087,7 +1126,7 @@ function drawDeep(st,a,b,wb,P0,sibs,sp){MAP.dp.clearLayers();if(!st)return;const
   if(a2){sp.dB=[a2.dep,r1(Math.max(a2.dep,b2?b2.dep:0))];sp.srcB='D'}applyAHO();redrawDeep(sp);render();if(!ok)alert('这个页面不能保存数据，关掉后方向会丢失。')})}
 function updatePins(rows){if(!MAP.pins)return;MAP.pins.clearLayers();rows.forEach((r,i)=>{const sp=r.sp,sel=MAP.sel===sp.id;
  if(sel)L.marker(spLL(sp),{icon:L.divIcon({className:'',html:'<div class="reticle"><i></i><i></i><i></i><i></i></div>',iconSize:[96,96]}),interactive:false,keyboard:false}).addTo(MAP.pins);
- L.marker(spLL(sp),{icon:L.divIcon({className:'',html:`<div class="pin${i<3?' top':''}${sel?' sel':''}">${i+1}</div>`,iconSize:[24,24]}),title:sp.n,zIndexOffset:sel?2000:1000-i,keyboard:true}).on('click',()=>showSpot(sp.id)).addTo(MAP.pins)})}
+ L.marker(spLL(sp),{icon:L.divIcon({className:'',html:`<div class="pin${i<3&&r.best.wx<2?' top':''}${sel?' sel':''}">${i+1}</div>`,iconSize:[24,24]}),title:sp.n,zIndexOffset:sel?2000:1000-i,keyboard:true}).on('click',()=>showSpot(sp.id)).addTo(MAP.pins)})}
 // MOB＝手机式界面；LAND＝矮的横屏，面板在左边（条件要和 CSS 里的一致）
 function MOB(){return matchMedia('(max-width:900px),(max-height:700px)').matches}
 function LAND(){return matchMedia('(orientation:landscape) and (max-height:700px) and (min-width:600px)').matches}
@@ -1099,17 +1138,17 @@ function updateInfo(){const d=$('insp'),i=MAP.rows?MAP.rows.findIndex(r=>r.sp.id
  const r=MAP.rows[i],sp=r.sp,b=r.best,fa=floatAdv(sp,b.h,b),dh=b.dh,sd=side(sp,b.h);
  const tide=Math.abs(dh)<0.25?'满潮':dh<0?`满潮前 ${(-dh).toFixed(1)}h`:`满潮后 ${dh.toFixed(1)}h`;
  const wc=b.wl==='顺风'?'ok':b.wl==='侧风'?'wa':'no';
- const tg=[b.wv.dg?'<span class="tg dg" title="站位正对东边外海，浪直接冲过来">危险</span>':'',easyOK(sp,b)?`<span class="tg ez2" title="不用上礁石；有浪时这个标会自动消失">新手建议·${sp.easy}</span>`:'',`<span class="tg ${wc}">${b.wl}</span>`,sp.src==='E'?'<span class="tg">水深估计</span>':'',sp.res?'<span class="tg wa">保护区·只钓鱼类</span>':'',sp.pen?'<span class="tg wa">企鹅区</span>':'',sp.z==='w'?'<span class="tg no">只能放生</span>':'',b.wv.P>=12?'<span class="tg no">浪大</span>':b.wv.P>=6?'<span class="tg wa">有浪</span>':'',sp.ex===3?'<span class="tg">外海</span>':sp.ex===2&&!sp.inner?'<span class="tg">外港口</span>':'',b.wv.long?'<span class="tg wa">长周期涌浪·防偶发大浪</span>':'',LJ.includes(sp.a)&&!sp.pier?'<span class="tg no">必须穿救生衣</span>':sp.ex>=2?'<span class="tg wa">建议穿救生衣</span>':''].join('');
+ const tg=[b.wv.dg?'<span class="tg dg" title="站位正对东边外海，浪直接冲过来">危险</span>':'',r.hs.some(x=>x.wx===2)?`<span class="tg dg">${wxWhy(r.hs.filter(x=>x.wx===2))}</span>`:r.hs.some(x=>x.wx)?'<span class="tg wa">风大</span>':'',easyOK(sp,b)&&b.wx<2?`<span class="tg ez2" title="不用上礁石；有浪时这个标会自动消失">新手建议·${sp.easy}</span>`:'',`<span class="tg ${wc}">${b.wl}</span>`,sp.src==='E'?'<span class="tg">水深估计</span>':'',sp.res?'<span class="tg wa">保护区·只钓鱼类</span>':'',sp.pen?'<span class="tg wa">企鹅区</span>':'',sp.z==='w'?'<span class="tg no">只能放生</span>':'',b.wv.P>=12?'<span class="tg no">浪大</span>':b.wv.P>=6?'<span class="tg wa">有浪</span>':'',sp.ex===3?'<span class="tg">外海</span>':sp.ex===2&&!sp.inner?'<span class="tg">外港口</span>':'',b.wv.long?'<span class="tg wa">长周期涌浪·防偶发大浪</span>':'',LJ.includes(sp.a)&&!sp.pier?'<span class="tg no">必须穿救生衣</span>':sp.ex>=2?'<span class="tg wa">建议穿救生衣</span>':''].join('');
  const w=r.win,sprd=w.mx-w.mn,ts=tideSide(sp);
  const bars=r.hs.map((x,k)=>`<div class="${x===b?'b':k>=w.a&&k<=w.b?'w':''}" style="height:${w.flat?100:Math.max(6,15+85*(x.s-w.mn)/(sprd||1))}%" title="${Math.round(x.s*100)}"><span>${hm(x.h).slice(0,2)}</span></div>`).join('');
  const chg=w.ev.length?w.ev.map(e=>`<li>${e}</li>`).join(''):'';
- const sum=w.flat?'整场条件差不多，什么时候去都行':`${winTxt(w)}最好（各小时得分 ${Math.round(w.mn*100)}–${Math.round(w.mx*100)}）`;
+ const wxs=wxSpot(r.hs),sum=b.wx===2?`整场都不适合钓`:w.flat?'整场条件差不多，什么时候去都行':`${winTxt(w)}最好（各小时得分 ${Math.round(w.mn*100)}–${Math.round(w.mx*100)}）`;
  const dm=sp.dem&&sp.dem.a?`<p>水深是按海底地形图算的，紧贴岸边的地方实际可能更深。${sp.wbFix?`面朝方向按水深图改为朝${dir(sp.wb)}（原先估的是朝${dir(sp.wb0)}）。`:''}</p>`:'';
  d.innerHTML=`<button class="x" aria-label="关闭">×</button>
  <span class="lab">钓点详情</span>
  <div class="ih"><span class="irk">${String(i+1).padStart(2,'0')}</span><b>${esc(sp.n)}</b><button type="button" class="ren" data-act="ren" data-id="${sp.id}" title="改名" aria-label="改钓点名字">✎</button></div>
- <div class="big"><div class="hl"><span class="lab">得分</span><b>${r.tot}<small>/100</small></b></div><div><span class="lab">可钓窗口</span><b>${hh(w.ah)}${w.a===w.b?'':`<small>–</small>${hh(w.bh)}`}<small>点</small></b></div><div><span class="lab">20m 内</span><b>${sp.d[0]}<small>m</small></b></div></div>
- <div class="tags">${tg}</div>
+ <div class="big"><div class="hl"><span class="lab">得分</span><b>${r.tot}<small>/100</small></b></div><div><span class="lab">可钓窗口</span><b>${b.wx===2?'无':hh(w.ah)}${b.wx===2?'':w.a===w.b?'':`<small>–</small>${hh(w.bh)}`}${b.wx===2?'':'<small>点</small>'}</b></div><div><span class="lab">20m 内</span><b>${sp.d[0]}<small>m</small></b></div></div>
+ <div class="tags">${tg}</div>${wxs?`<p class="${r.hs.some(x=>x.wx===2)?'ban':''}" style="margin:6px 0">${wxs}</p>`:''}
  <dl class="kv">${drvMin(sp)!=null?`<dt>车程</dt><dd>开车约 ${drvMin(sp)} 分钟（${DS.org==='here'?'从现在位置':'从家'}，按限速算，不含堵车和停车）</dd>`:''}<dt>风</dt><dd>${dir(b.wd)}风 ${Math.round(b.ws)} km/h（阵风 ${Math.round(b.wg)}），${sp.arc&&WB[sp.id]==null?`从${dir(sp.arc[0])}到${dir((sp.arc[0]+sp.arc[1])/2)}到${dir(sp.arc[1]%360)}都能抛，这时朝<b>${dir(b.cw)}</b>抛最合适`:`钓座面朝${dir(sp.wb)}`}，是<b>${b.wl}</b></dd>
  <dt>这一场</dt><dd><b>${sum}</b>${chg?`<ul class="ev">${chg}</ul>`:''}</dd>
  <dt>涨退</dt><dd><b>${ts.p==='都可'?'涨退都可以':'钓'+ts.p}</b>：${ts.why}</dd>
@@ -1193,7 +1232,7 @@ const ro=new ResizeObserver(()=>D&&render());
 mapInit();init();ro.observe($('chart'));
 const jget=u=>fetch(u).then(r=>r.ok?r.json():Promise.reject(r.status)),uniq=L=>L.filter((c,i)=>L.findIndex(x=>x.lat===c.lat&&x.lng===c.lng)===i);
 async function loadFc(){const q='timezone=Australia%2FSydney&past_days=3&forecast_days=7',W='hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m',F='https://api.open-meteo.com/v1/forecast?';
- const[f,s,m,g]=await Promise.all([jget(F+'latitude=-33.85,-33.78,-33.92,-33.99&longitude=151.2,151.25,151.2,151.2&'+W+',precipitation,cloud_cover&daily=sunrise,sunset,precipitation_sum&'+q),
+ const[f,s,m,g]=await Promise.all([jget(F+'latitude=-33.85,-33.78,-33.92,-33.99&longitude=151.2,151.25,151.2,151.2&'+W+',precipitation,cloud_cover,weather_code&daily=sunrise,sunset,precipitation_sum&'+q),
   jget(F+'latitude=-33.78,-33.85,-33.92,-33.99,-34.06&longitude=151.31,151.31,151.27,151.236,151.2&cell_selection=sea&'+W+'&'+q).catch(()=>null),
   jget('https://marine-api.open-meteo.com/v1/marine?latitude=-33.87,-33.79,-33.95,-34.03&longitude=151.3,151.31,151.29,151.28&hourly=sea_level_height_msl,wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_direction,swell_wave_period,wind_wave_height,wind_wave_direction,sea_surface_temperature&cell_selection=sea&'+q),
   // 间隔：默认模型比悉尼离岸浪标平均短 1.5 秒；这两个模型取平均只差约 0.2 秒
@@ -1201,7 +1240,7 @@ async function loadFc(){const q='timezone=Australia%2FSydney&past_days=3&forecas
  const w=x=>({lat:x.latitude,lng:x.longitude,ws:x.hourly.wind_speed_10m,wd:x.hourly.wind_direction_10m,wg:x.hourly.wind_gusts_10m}),
   v=x=>{const h=x.hourly;return{lat:x.latitude,lng:x.longitude,wh:h.wave_height,wvd:h.wave_direction,wp:h.wave_period,sh:h.swell_wave_height,sd:h.swell_wave_direction,sp:h.swell_wave_period,ww:h.wind_wave_height,wwd:h.wind_wave_direction,sst:h.sea_surface_temperature}};
  const f0=f[0],m0=m[0],land=uniq(f.map(w)),mar=uniq(m.map((x,i)=>{const o=v(x),k=g&&g[i]&&g[i].hourly;if(k){const a=k.wave_period_ncep_gfswave025||[],b=k.swell_wave_peak_period_gwam||[];o.hp=o.wp.map((w,j)=>{const z=[a[j],b[j]].filter(n=>n>0);return z.length?z.reduce((p,c)=>p+c)/z.length:w})}return o})),old=D;
- D={...land[0],...mar[0],fetched:'实时',off:f0.utc_offset_seconds/3600,t:f0.hourly.time,pr:f0.hourly.precipitation,cc:f0.hourly.cloud_cover,mt:m0.hourly.time,sl:m0.hourly.sea_level_height_msl,days:f0.daily.time,sr:f0.daily.sunrise,ss:f0.daily.sunset,ps:f0.daily.precipitation_sum,land,mar,sea:s?uniq(s.map(w)):land,ow:old.ow,ob:old.ob};WC={};MC={};live=true}
+ D={...land[0],...mar[0],fetched:'实时',off:f0.utc_offset_seconds/3600,t:f0.hourly.time,pr:f0.hourly.precipitation,cc:f0.hourly.cloud_cover,wc:f0.hourly.time.map((_,i)=>Math.max(...f.map(x=>(x.hourly.weather_code||[])[i]||0))),mt:m0.hourly.time,sl:m0.hourly.sea_level_height_msl,days:f0.daily.time,sr:f0.daily.sunrise,ss:f0.daily.sunset,ps:f0.daily.precipitation_sum,land,mar,sea:s?uniq(s.map(w)):land,ow:old.ow,ob:old.ob};WC={};MC={};live=true}
 // 实测：失败就保留上一次的；太旧的不用
 async function loadObs(){const u=s=>Date.parse(s)/36e5+D.off,since=new Date(Date.now()-76*36e5).toISOString().slice(0,19)+'Z';
  // 风和浪各自到了就各自用，一边慢或者失败不拖累另一边
@@ -1216,9 +1255,58 @@ async function loadObs(){const u=s=>Date.parse(s)/36e5+D.off,since=new Date(Date
  if(b&&b.features){const g={};b.features.forEach(({properties:p})=>{if(p.WHTH==null||+p.WAVE_quality_control>2)return;(g[p.site_name]=g[p.site_name]||[]).push(p)});
   const N={Sydney:'悉尼离岸浪标','Port Kembla':'Port Kembla 离岸浪标'};
   D.ob=Object.keys(g).filter(k=>N[k]).map(k=>{const r=g[k].sort((x,y)=>x.TIME<y.TIME?-1:1),z=r[r.length-1];return{n:N[k],lat:z.LATITUDE,lng:z.LONGITUDE,h:u(z.TIME),p:z.WPPE,d:z.WPDI,r:r.map(p=>[u(p.TIME),p.WHTH])}});if(D.ob.length)try{localStorage.setItem('iso_buoy_v1',JSON.stringify(D.ob))}catch(e){}}}}
+// 现在到 6 小时后有强风或雷雨：每次打开 app 放一次动画，再弹警报
+let galeDone=false;
+function galeCheck(){if(galeDone||!live)return;const sf=$('safe');if(sf.open){sf.addEventListener('close',galeCheck,{once:true});return}
+ const W=Wk(MID),n=Math.floor(nowH()),L=[];for(let h=n;h<=n+6;h++){const ws=at(W.ws,T0,h),wg=at(W.wg,T0,h),st=stormAt(h);if(wxLv(ws,wg,st)===2)L.push({h,ws,wg:Math.max(wg,...S.filter(zoneOk).map(s=>at(Wk(s).wg,T0,h))),st})}
+ if(!L.length)return;galeDone=true;const st=L.some(x=>x.st),why=wxWhy(L),x0=L[0];
+ $('alarmT').innerHTML=`<p class="big2">${x0.h===n?'现在':hh(x0.h)+' 点起'}有${why}，阵风最大 ${gustMax(L)} km/h</p><p>${why.includes('强风')?'这种风能把站在礁边的人推下水，也抛不准、控不住漂。':''}${st?'打雷时鱼竿会引雷，别在水边举竿。':''}</p><p>这是天气预报算的，出门前看 <a href="https://www.bom.gov.au/" target="_blank" rel="noopener">BoM 官方警告</a>。</p>`;
+ const wd=atDir(W.wd,T0,x0.h),t1=Date.now(),go=()=>document.querySelector('#map img.leaflet-tile:not(.leaflet-tile-loaded)')&&Date.now()-t1<2500?setTimeout(go,150):galePlay(wd);go()}
+// 把眼前的地图“拍”成一张纸（底图、水深、等深线），钉子另算
+function galeShot(W,H,q){const c=document.createElement('canvas');c.width=W*q;c.height=H*q;const x=c.getContext('2d');x.scale(q,q);x.fillStyle='#8f9391';x.fillRect(0,0,W,H);
+ const put=(e,o)=>{const r=e.getBoundingClientRect();if(r.width&&r.right>0&&r.bottom>0&&r.left<W&&r.top<H){x.globalAlpha=o;try{x.drawImage(e,r.left,r.top,r.width,r.height)}catch(_){}}};
+ document.querySelectorAll('#map .leaflet-tile-pane img').forEach(e=>e.complete&&e.naturalWidth&&put(e,1));
+ x.globalAlpha=1;x.globalCompositeOperation='saturation';x.fillStyle='#888';x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';
+ document.querySelectorAll('#map .leaflet-overlay-pane img').forEach(e=>put(e,+getComputedStyle(e).opacity));document.querySelectorAll('#map .leaflet-overlay-pane canvas').forEach(e=>put(e,1));return c}
+// 撕成不规则碎片：网格点乱移，每条边再加几个毛刺点，相邻两片共用同一条撕痕
+function galeShards(W,H,dx,dy){const n=Math.max(7,Math.round(Math.sqrt(150*W/H))),m=Math.max(7,Math.round(150/n)),cw=W/n,ch=H/m,V=[],E={},rnd=k=>(Math.random()-.5)*k;
+ for(let j=0;j<=m;j++)for(let i=0;i<=n;i++)V.push([!i?-12:i===n?W+12:i*cw+rnd(cw*.85),!j?-12:j===m?H+12:j*ch+rnd(ch*.85)]);
+ const edge=(a,b)=>{const k=a<b?a+'_'+b:b+'_'+a;if(!E[k]){const p=V[Math.min(a,b)],q=V[Math.max(a,b)],l=Math.hypot(q[0]-p[0],q[1]-p[1])||1,o=(p[0]===q[0]&&(p[0]<0||p[0]>W))||(p[1]===q[1]&&(p[1]<0||p[1]>H));E[k]=[.2,.4,.6,.8].map(f=>{const d=o?0:rnd(l*.16);return[p[0]+(q[0]-p[0])*f-(q[1]-p[1])/l*d,p[1]+(q[1]-p[1])*f+(q[0]-p[0])/l*d]})}return a<b?E[k]:[...E[k]].reverse()};
+ const out=[],add=L=>{const P=[];L.forEach((a,i)=>{P.push(V[a],...edge(a,L[(i+1)%L.length]))});const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs)-2,y0=Math.min(...ys)-2,w=Math.max(...xs)+2-x0,h=Math.max(...ys)+2-y0,cx=x0+w/2,cy=y0+h/2;
+  out.push({P:P.map(p=>[p[0]-cx,p[1]-cy]),cx,cy,w,h,u:cx*dx+cy*dy})};
+ for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+1,c=b+n+1,d=a+n+1,r=Math.random();if(r<.3){add([a,b,c]);add([a,c,d])}else if(r<.6){add([a,b,d]);add([b,c,d])}else add([a,b,c,d])}
+ return out}
+function galePlay(wd){const m=$('map'),g=$('gale'),d=$('alarm'),to=(wd+180)*Math.PI/180,dx=Math.sin(to),dy=-Math.cos(to),W=innerWidth,H=innerHeight,R=Math.max(W,H);let raf=0,went=false,off=false;
+ const show=()=>{if(!d.open&&!off)d.showModal()};
+ d.addEventListener('close',()=>{off=true;cancelAnimationFrame(raf);document.body.classList.remove('gale');g.hidden=true;g.innerHTML='';if(went)m.animate([{opacity:0,transform:'scale(1.06)'},{opacity:1,transform:'none'}],{duration:500,easing:'ease-out'})},{once:true});
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches||!m.animate){show();return}
+ try{
+  const q=Math.min(devicePixelRatio||1,1.5),shot=galeShot(W,H,q),SH=galeShards(W,H,dx,dy),us=SH.map(s=>s.u),u0=Math.min(...us),u1=Math.max(...us);
+  const path=(x,P)=>{x.beginPath();P.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath()};
+  const phys=(s,t0)=>Object.assign(s,{t0,a:R*(2+Math.random()*2.4),sw:(Math.random()-.5)*R*.5,sf:2+Math.random()*3,r:(Math.random()-.5)*9,fl:4+Math.random()*8,ax:Math.random()*Math.PI,z:.1+Math.random()*.6,bk:`hsl(45 7% ${(66+Math.random()*18).toFixed(0)}%)`});
+  // 迎风那一边先掀起来
+  SH.forEach(s=>{const c=document.createElement('canvas');c.width=Math.ceil(s.w*q);c.height=Math.ceil(s.h*q);const x=c.getContext('2d');x.setTransform(q,0,0,q,s.w/2*q,s.h/2*q);path(x,s.P);x.save();x.clip();x.drawImage(shot,-s.cx,-s.cy,W,H);x.restore();x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=1;x.stroke();s.c=c;phys(s,650+1250*(s.u-u0)/(u1-u0||1)+Math.random()*380)});
+  const PN=[...document.querySelectorAll('#map .pin')].map(e=>{const r=e.getBoundingClientRect(),k=getComputedStyle(e),cx=r.left+r.width/2,cy=r.top+r.height/2;return phys({pin:e.textContent,bg:k.backgroundColor,fg:k.color,cx,cy,rr:r.width/2},480+1250*(cx*dx+cy*dy-u0)/(u1-u0||1)+Math.random()*250)}).filter(p=>p.cx>-20&&p.cy>-20&&p.cx<W+20&&p.cy<H+20);
+  let s='';for(let i=0;i<34;i++)s+=`<i style="top:${(25+Math.random()*50).toFixed(1)}%;width:${(12+Math.random()*30).toFixed(0)}vmax;animation-duration:${(.55+Math.random()*.7).toFixed(2)}s;animation-delay:-${Math.random().toFixed(2)}s;opacity:${(.25+Math.random()*.6).toFixed(2)}"></i>`;
+  g.innerHTML=`<canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas><div class="gw" style="transform:rotate(${(Math.atan2(dy,dx)*180/Math.PI).toFixed(1)}deg)">${s}</div>`;
+  const cv=g.firstChild,x=cv.getContext('2d');cv.width=W*q;cv.height=H*q;
+  const draw=T=>{x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,W,H);const k=Math.min(1,T/650),jx=Math.sin(T/23)*4*k,jy=Math.cos(T/31)*4*k;let left=0;
+   const one=s=>{const t=(T-s.t0)/1000;x.setTransform(q,0,0,q,0,0);
+    if(t<0){const w=Math.max(0,1+t/.35);x.translate(s.cx+jx,s.cy+jy);x.rotate(Math.sin(T/28+s.ax*9)*.09*w);left++}
+    else{const D=s.a*t*t/2,o=s.sw*t*Math.sin(s.sf*t+s.ax),X=s.cx+jx+dx*D-dy*o,Y=s.cy+jy+dy*D+dx*o;if(X<-200||Y<-200||X>W+200||Y>H+200)return;left++;const z=1+s.z*Math.min(1,t);x.translate(X,Y);x.rotate(s.r*t);x.scale(z,z);if(!s.pin){const c=Math.cos(s.fl*t);x.rotate(s.ax);x.scale(Math.abs(c)<.06?.06:Math.abs(c),1);x.rotate(-s.ax);if(c<0){path(x,s.P);x.fillStyle=s.bk;x.fill();return}}}
+    if(s.pin){x.beginPath();x.arc(0,0,s.rr,0,7);x.fillStyle=s.bg;x.fill();x.strokeStyle='#1b1c1d';x.lineWidth=1;x.stroke();x.fillStyle=s.fg;x.font='500 11px "JetBrains Mono",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(s.pin,0,1)}
+    else x.drawImage(s.c,-s.w/2,-s.h/2,s.w,s.h)};
+   // 没飞的部分还是一整张；飞走的挖掉，快飞的才慢慢裂开
+   x.save();x.translate(jx,jy);x.drawImage(shot,-6,-6,W+12,H+12);SH.forEach(s=>{const e=s.t0-T;if(e>420)return;x.save();x.translate(s.cx,s.cy);path(x,s.P);if(e<=0){x.globalCompositeOperation='destination-out';x.fill();x.lineWidth=1.5;x.stroke()}else{x.strokeStyle=`rgba(255,255,255,${(.8*(1-e/420)).toFixed(2)})`;x.lineWidth=1;x.stroke()}x.restore()});x.restore();
+   SH.forEach(s=>T>=s.t0?one(s):left++);PN.forEach(one);return left};
+  draw(0);g.hidden=false;went=true;document.body.classList.add('gale');g._draw=draw;
+  let st=0;const tick=n=>{if(off)return;st=st||n;if(draw(n-st))raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
+  setTimeout(show,2700)
+ }catch(e){show()}}
+$('alarmOk').onclick=()=>$('alarm').close();
 let lastFc=0,lastOb=0,upd=0;
 async function refresh(){if(upd)return;upd=1;const n=Date.now();
- try{if(n-lastFc>60*6e4){const first=!live,day=$('day').value;await loadFc();lastFc=n;if(first)init();else{prep();if(!D.days.includes(day))init();else render()}}}catch(e){}
+ try{if(n-lastFc>60*6e4){const first=!live,day=$('day').value;await loadFc();lastFc=n;if(first)init();else{prep();if(!D.days.includes(day))init();else render()}galeCheck()}}catch(e){}
  try{if(live&&n-lastOb>15*6e4){lastOb=n;if(!await loadObs())lastOb=n-10*6e4;render()}}catch(e){}
  upd=0}
 refresh();setInterval(()=>{if(!document.hidden)refresh()},5*6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
