@@ -87,7 +87,7 @@ button.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
 .tg.ok{color:var(--ok);border-color:currentColor}.tg.wa{color:var(--warn);border-color:currentColor}.tg.no{color:var(--bad);border-color:currentColor}.tg.fo{color:#fff;background:var(--acc);border-color:var(--acc)}
 .kv{display:grid;grid-template-columns:46px 1fr;gap:7px 10px;margin:12px 0 0;font-size:13px}
 .kv dt{font:10.5px/1.9 var(--mono);letter-spacing:.08em;color:var(--mute)}.kv dd{margin:0}
-.ban{color:var(--bad);font-weight:700}.ban.vd{margin:8px 0;padding:8px 10px;border:1.5px solid var(--bad);border-radius:4px;background:rgb(200 40 30/.08)}
+.ban{color:var(--bad);font-weight:700}.ban
 .sec{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
 .sec h4,.aho h4{margin:0 0 6px;font:500 10.5px var(--mono);letter-spacing:.09em;color:var(--mute)}
 .sec p{margin:0 0 6px;font-size:13px}
@@ -1305,7 +1305,6 @@ function updateInfo(){const d=$('insp'),i=MAP.rows?MAP.rows.findIndex(r=>r.sp.id
  <div class="ih"><span class="irk">${String(i+1).padStart(2,'0')}</span><b>${esc(sp.n)}</b><button type="button" class="ren" data-act="ren" data-id="${sp.id}" title="改名" aria-label="改钓点名字">✎</button>${navBtn(sp)}</div>
  <div class="big"><div class="hl"><span class="lab">得分</span><b>${r.tot}<small>/100</small></b></div><div><span class="lab">可钓窗口</span><b>${b.wx===2?'无':hh(w.ah)}${b.wx===2?'':w.a===w.b?'':`<small>–</small>${hh(w.bh)}`}${b.wx===2?'':'<small>点</small>'}</b></div><div><span class="lab">20m 内</span><b>${sp.d[0]}<small>m</small></b></div></div>
  <div class="tags">${tg}</div>${wxs?`<p class="${r.hs.some(x=>x.wx===2)?'ban':''}" style="margin:6px 0">${wxs}</p>`:''}
- ${sp.vd?`<p class="ban vd">这个点非常危险，有钓友在这里落水身亡。外海浪到 ${sp.hmx}m 就别去，必须穿救生衣，不要一个人去。</p>`:''}
  <dl class="kv">${rtTxt(sp)}${drvMin(sp)!=null?`<dt>车程</dt><dd>开车约 ${drvMin(sp)} 分钟（${DS.org==='here'?'从现在位置':'从家'}，按限速算，不含堵车和停车）</dd>`:''}<dt>风</dt><dd>${dir(b.wd)}风 ${Math.round(b.ws)} km/h（阵风 ${Math.round(b.wg)}），${sp.arc&&WB[sp.id]==null?`从${[sp.arc[0],(sp.arc[0]+sp.arc[1])/2,sp.arc[1]%360].map(dir).filter((x,i,a)=>x!==a[i-1]).join("到")}都能抛，这时朝<b>${dir(b.cw)}</b>抛最合适`:`钓座面朝${dir(sp.wb)}`}，是<b>${b.wl}</b></dd>
  <dt>这一场</dt><dd><b>${sum}</b>${chg?`<ul class="ev">${chg}</ul>`:''}</dd>
  <dt>涨退</dt><dd><b>${ts.p==='都可'?'涨退都可以':'钓'+ts.p}</b>：${ts.why}</dd>
@@ -1897,7 +1896,6 @@ function updateInfo(){const d=$('insp'),i=MAP.rows?MAP.rows.findIndex(r=>r.sp.id
  <div class="ih"><span class="irk">${String(i+1).padStart(2,'0')}</span><b>${esc(sp.n)}</b><button type="button" class="ren" data-act="ren" data-id="${sp.id}" title="Rename" aria-label="Rename this spot">✎</button>${navBtn(sp)}</div>
  <div class="big"><div class="hl"><span class="lab">Score</span><b>${r.tot}<small>/100</small></b></div><div><span class="lab">Best time</span><b>${b.wx===2?'None':hh(w.ah)}${b.wx===2?'':w.a===w.b?'':`<small>–</small>${hh(w.bh)}`}${b.wx===2?'':'<small>h</small>'}</b></div><div><span class="lab">Within 20m</span><b>${sp.d[0]}<small>m</small></b></div></div>
  <div class="tags">${tg}</div>${wxs?`<p class="${r.hs.some(x=>x.wx===2)?'ban':''}" style="margin:6px 0">${wxs}</p>`:''}
- ${sp.vd?`<p class="ban vd">This spot is very dangerous. A rock fisher has drowned here. Stay away once offshore waves reach ${sp.hmx}m, wear a lifejacket (it is the law here), and never go alone.</p>`:''}
  <dl class="kv">${rtTxt(sp)}${drvMin(sp)!=null?`<dt>Drive</dt><dd>About ${drvMin(sp)} min ${DS.org==='here'?'from here':'from home'} (at speed limits, without traffic or parking)</dd>`:''}<dt>Wind</dt><dd>${dir(b.wd)} ${Math.round(b.ws)} km/h (gusts ${Math.round(b.wg)}).${sp.arc&&WB[sp.id]==null?` You can cast anywhere from ${[sp.arc[0],(sp.arc[0]+sp.arc[1])/2,sp.arc[1]%360].map(dir).filter((x,i,a)=>x!==a[i-1]).join(" to ")}. <b>${dir(b.cw)}</b> is best now`:` The spot faces ${dir(sp.wb)}`}: <b>${b.wl}</b></dd>
  <dt>When</dt><dd><b>${sum}</b>${chg?`<ul class="ev">${chg}</ul>`:''}</dd>
  <dt>Phase</dt><dd><b>${ts.p==='both'?'Flood or ebb':'Fish the '+ts.p}</b>. ${ts.why}</dd>
