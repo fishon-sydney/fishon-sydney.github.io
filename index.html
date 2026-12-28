@@ -1011,7 +1011,7 @@ function score(sp,h,ext,sr,ss){
  const n=Math.max(sp.d[0],sp.d[1]*.6),f=sp.d[1];let dp=n>=8?1:n>=5?.8:n>=3?.6:.45;if(f>=10&&n<8)dp+=.1;if(sp.src==='E')dp*=.9;
  const wv=wave(sp,h,dh);let e=wv.e,ban=wv.ban,he=wv.he;
  let s=sp.ex===3?.3*cl(w)+.25*t+.15*cl(dp)+.3*e:sp.ex===2?.35*cl(w)+.3*t+.15*cl(dp)+.2*e:.4*cl(w)+.3*t+.2*cl(dp)+.1*e;
- const st=stormAt(h),wx=wxLv(ws,wg,st);s*=wx===2?.3:wx?.8:1;if(wv.hot)s*=.5;
+ const st=stormAt(h),wx=wxLv(ws,wg,st);s*=wx===2?.3:wx?.8:1;if(wv.hot)s*=1-.5*wv.hx;
  if(ban)s=0;if(sp.pen&&penBan(h,sr,ss)){s=0;ban='企鹅区禁钓时段'}
  return{s,wx,st,w,wl,cw,ws,wd,wg,t,dh,rising,fl,dp,wh,he,wv,ban}}
 // ---- 每个点自己的潮偏好
@@ -1064,13 +1064,13 @@ function wave(sp,h,dh){const D=Mk(sp),ex=sp.ex||0,sep=D.sh&&D.sh.length;
  if(big&&ex>=2)P=Math.max(P,he>=.6?12:6);
  // 用户经验：外海 1.2m 以下一般都能钓，最多“有浪，注意”；岸边很深的礁（sp.deep，如 Boora、Potter）浪到跟前才抬高，要算重一级
  const deep=!!sp.deep&&he>=.6;if(deep){if(P<30)P=Math.min(29,P*1.5)}else if(Math.round(H*10)<12)P=Math.min(P,11.9);
- const hot=!!sp.hmx&&Math.round(H*10)>=sp.hmx*10;if(hot)P=Math.max(P,12);/* 很危险的点（sp.hmx）：外海浪到这个高度就算浪大，总分再减半 */
+ const hot=!!sp.hmx&&Math.round(H*10)>=sp.hmx*10;const hx=H>.05?Math.min(1,he/H):0;if(hot)P=Math.max(P,hx>=.6?12:6);/* 很危险的点（sp.hmx）：外海浪到这个高度就降分。hx＝浪打到这里的比例：正对着打过来减半，被挡住的方向减得少 */
  let e=P<6?1:P<12?1-.25*(P-6)/6:P<20?.75-.4*(P-12)/8:P<30?.35-.3*(P-20)/10:0;if(sp.high&&P<30)e=1-(1-e)/2;/* 高台礁石（sp.high）：浪的扣分减半，提醒不变 */
  const lv=P<6?(he<.6?'平稳':'有浪'):P<12?'有浪，注意':P<20?'浪大，小心':P<30?'很危险':'别下礁';
  const tip=P>=30?'浪太大，这个时段别来这里。':P>=20?'浪会冲上礁台，建议换有遮挡的点。':P>=12?'礁边会被浪打到，没把握就换有遮挡的点。':big&&he<.6?'外海浪大，这里有遮挡，但隔一阵可能有大浪绕进来。':P>=6?'会有浪涌上来，站高一点，别站湿的礁石。':he>=.6?'浪不算大，一般可以钓，别站太靠边。':'浪小，一般可以钓。';
  // “危险”标签：站位正对东边外海，浪又从东边（东北到东南）直冲过来；浪小（一般可以钓）时不标
  const dg=ex===3&&!!sp.opn&&P>=6&&he>=.6&&ad(HD,90)<=50&&expo(sp,90,8,true)>=.95&&expo(sp,HD,8,true)>=.9;
- return{dg,hot,tip:(hot?`外海浪已经到 ${sp.hmx}m 以上，这个点别去。`:'')+tip+(deep?'这里岸边很深，浪到礁石跟前才突然抬高，会比外海看着大。':''),deep,H,HT,HD,big,sh,sd,T,ww,wwd,he,hmax:he*1.8,P,e,lv,long:T>=12&&he>=.6&&ex>=2,ban:P>=30?'浪太大，礁石危险，别下礁':''}}
+ return{dg,hot,hx,tip:(hot?`外海浪已经到 ${sp.hmx}m 以上，${hx>=.9?'正对着这里打过来，别去。':hx>=.6?'会斜着打到这里，别去。':'这个方向挡住了一部分，但还是很危险，大浪会绕进来。'}`:'')+tip+(deep?'这里岸边很深，浪到礁石跟前才突然抬高，会比外海看着大。':''),deep,H,HT,HD,big,sh,sd,T,ww,wwd,he,hmax:he*1.8,P,e,lv,long:T>=12&&he>=.6&&ex>=2,ban:P>=30?'浪太大，礁石危险，别下礁':''}}
 // 浮漂：流急、风浪大、水浅挂底多 → 半游动；风小流缓、水深、不知道鱼层 → 全游动；风大又在转潮前后 → 防二枚潮，用沉め
 function floatAdv(sp,h,b){const dep=sp.d[0]+cd(h),r=Math.abs(rate(h)),ws=b?b.ws:0,wg=b?b.wg:0,he=b&&b.wv?b.wv.he:0;
  const fl=r<0.15?'流缓':r<0.3?'流中':'流急',rough=ws>=20||wg>=35||he>=.8,stop=x=>Math.max(1.5,Math.round((dep-x)*2)/2);
@@ -1630,7 +1630,7 @@ function score(sp,h,ext,sr,ss){
  const n=Math.max(sp.d[0],sp.d[1]*.6),f=sp.d[1];let dp=n>=8?1:n>=5?.8:n>=3?.6:.45;if(f>=10&&n<8)dp+=.1;if(sp.src==='E')dp*=.9;
  const wv=wave(sp,h,dh);let e=wv.e,ban=wv.ban,he=wv.he;
  let s=sp.ex===3?.3*cl(w)+.25*t+.15*cl(dp)+.3*e:sp.ex===2?.35*cl(w)+.3*t+.15*cl(dp)+.2*e:.4*cl(w)+.3*t+.2*cl(dp)+.1*e;
- const st=stormAt(h),wx=wxLv(ws,wg,st);s*=wx===2?.3:wx?.8:1;if(wv.hot)s*=.5;
+ const st=stormAt(h),wx=wxLv(ws,wg,st);s*=wx===2?.3:wx?.8:1;if(wv.hot)s*=1-.5*wv.hx;
  if(ban)s=0;if(sp.pen&&penBan(h,sr,ss)){s=0;ban='closed: penguin area'}
  return{s,wx,st,w,wl,cw,ws,wd,wg,t,dh,rising,fl,dp,wh,he,wv,ban}}
 function tideKind(sp){const bay=sp.k==='beach'||sp.k==='wharf';return sp.d[0]<3?'shallow':sp.k==='point'?'point':sp.d[0]>=6?'deep':bay?'bay':'rock'}
@@ -1673,12 +1673,12 @@ function wave(sp,h,dh){const D=Mk(sp),ex=sp.ex||0,sep=D.sh&&D.sh.length;
  const HT=(D.hp?at(D.hp,M0,h):0)||at(D.wp,M0,h)||T,HD=D.wvd&&D.wvd.length?atDir(D.wvd,M0,h):sd,big=Math.round(H*10)>=12&&HT>10;
  if(big&&ex>=2)P=Math.max(P,he>=.6?12:6);
  const deep=!!sp.deep&&he>=.6;if(deep){if(P<30)P=Math.min(29,P*1.5)}else if(Math.round(H*10)<12)P=Math.min(P,11.9);
- const hot=!!sp.hmx&&Math.round(H*10)>=sp.hmx*10;if(hot)P=Math.max(P,12);
+ const hot=!!sp.hmx&&Math.round(H*10)>=sp.hmx*10;const hx=H>.05?Math.min(1,he/H):0;if(hot)P=Math.max(P,hx>=.6?12:6);
  let e=P<6?1:P<12?1-.25*(P-6)/6:P<20?.75-.4*(P-12)/8:P<30?.35-.3*(P-20)/10:0;if(sp.high&&P<30)e=1-(1-e)/2;
  const lv=P<6?(he<.6?'calm':'some swell'):P<12?'some swell, take care':P<20?'rough, be careful':P<30?'very dangerous':'stay off the rocks';
  const tip=P>=30?'Too rough. Don’t come here at this time.':P>=20?'Waves will wash over the ledge. Pick a sheltered spot instead.':P>=12?'Waves will hit the edge of the rocks. If in doubt, pick a sheltered spot.':big&&he<.6?'Big waves offshore. This spot is sheltered, but a big set can still wrap in now and then.':P>=6?'Swell will surge up. Stand higher, and keep off wet rock.':he>=.6?'Not too rough, usually fishable. Don’t stand close to the edge.':'Small waves, usually fishable.';
  const dg=ex===3&&!!sp.opn&&P>=6&&he>=.6&&ad(HD,90)<=50&&expo(sp,90,8,true)>=.95&&expo(sp,HD,8,true)>=.9;
- return{dg,hot,tip:(hot?`Offshore waves are ${sp.hmx}m or more: do not go to this spot. `:'')+tip+(deep?' It is deep right up to the rocks here, so waves rise suddenly at the edge and look bigger than offshore.':''),deep,H,HT,HD,big,sh,sd,T,ww,wwd,he,hmax:he*1.8,P,e,lv,long:T>=12&&he>=.6&&ex>=2,ban:P>=30?'too rough, stay off the rocks':''}}
+ return{dg,hot,hx,tip:(hot?`Offshore waves are ${sp.hmx}m or more${hx>=.9?' and hit this spot head-on. Do not go. ':hx>=.6?' and hit this spot at an angle. Do not go. ':'. This spot is partly sheltered from that direction, but it is still very dangerous: big waves can wrap around. '}`:'')+tip+(deep?' It is deep right up to the rocks here, so waves rise suddenly at the edge and look bigger than offshore.':''),deep,H,HT,HD,big,sh,sd,T,ww,wwd,he,hmax:he*1.8,P,e,lv,long:T>=12&&he>=.6&&ex>=2,ban:P>=30?'too rough, stay off the rocks':''}}
 function floatAdv(sp,h,b){const dep=sp.d[0]+cd(h),r=Math.abs(rate(h)),ws=b?b.ws:0,wg=b?b.wg:0,he=b&&b.wv?b.wv.he:0;
  const fl=r<0.15?'slow current':r<0.3?'moderate current':'fast current',rough=ws>=20||wg>=35||he>=.8,stop=x=>Math.max(1.5,Math.round((dep-x)*2)/2);
  const why=[],note=[];let t;
