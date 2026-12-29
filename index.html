@@ -842,13 +842,13 @@ if(!window.EN)
 const $=i=>document.getElementById(i);
 // wb = 钓座面朝的水面方向（°）；k = point/rock/wharf/beach；d=[20m内, 50m内] 海图水深(m, CD)；src: A=AHO, V=视频AHO, E=估；up=涨潮时水流去向（°）；ex=外港暴露 0–2；z: e 大桥以东, w 以西；pen 企鹅区；res North Harbour 保护区
 const S=[
-{id:'cremtip',n:'Cremorne Point 尖（Robertsons Pt，朝东抛）',a:'Cremorne',lat:-33.848587,lng:151.232995,wb:90,wbLock:1,k:'point',d:[8.7,13.2],src:'A',up:270,ex:0,z:'e',note:'灯桩东侧约 20–25m 已有 8.7m，东南约 37m 13.2m；岸边 1m 礁台后直落。'},
-{id:'cremtip_se',n:'Cremorne Point 尖（Robertsons Pt，朝东南抛）',a:'Cremorne',lat:-33.848587,lng:151.232995,wb:135,wbLock:1,k:'point',d:[8.7,13.2],src:'A',up:270,ex:0,z:'e',note:'灯桩东侧约 20–25m 已有 8.7m，东南约 37m 13.2m；岸边 1m 礁台后直落。'},
-{id:'bradleys',n:'Bradleys Head 尖',a:'Mosman',lat:-33.853560,lng:151.246397,wb:190,k:'point',d:[2.8,11.2],src:'A',up:270,ex:0,z:'e',note:'30–40m 宽浅台，正南约 85m 才到 11m；窝打在浅台外沿。'},
-{id:'chowder',n:'Chowder Head（Taylors Bay 东角）',a:'Mosman',lat:-33.8446,lng:151.2528,wb:180,wbLock:1,k:'point',d:[4,11],src:'A',up:270,ex:0,z:'e',note:'东侧约 45m 4m、约 65m 11m；浅台。'},
-{id:'clifton',easy:'码头',n:'Clifton Gardens 码头与南侧礁石',a:'Mosman',lat:-33.839875,lng:151.253652,wb:149,wbLock:1,k:'wharf',d:[4,16],src:'A',up:300,ex:0,z:'e',note:'约 50m 外 16m。旁边 Chowder Bay 海军码头禁钓。'},
-{id:'ladygowrie',n:'Lady Gowrie Lookout（Kirribilli 东岸）',a:'Kirribilli',lat:-33.850876,lng:151.219785,wb:90,k:'rock',d:[3,7.6],src:'A',up:0,ex:0,z:'e',note:'近岸约 3m，东南约 55m 7.6m。Kirribilli Point 尖不对外开放。'},
-{id:'kurraba',easy:'海堤草地',n:'Kurraba Point Reserve 尖',a:'Neutral Bay',lat:-33.845646,lng:151.222943,wb:170,k:'point',d:[5,10],src:'E',up:270,ex:0,z:'e',note:'Neutral Bay 口，尖端朝南；水深未量。'},
+{id:'cremtip',n:'Cremorne Point 尖（Robertsons Pt，朝东抛）',a:'Cremorne',lat:-33.848587,lng:151.232995,wb:90,wbLock:1,k:'point',d:[9.1,16.3],src:'D',up:270,ex:0,z:'e',note:'离岸约 20m 深近 9m，50m 深约 13m，下去很快。'},
+{id:'cremtip_se',n:'Cremorne Point 尖（Robertsons Pt，朝东南抛）',a:'Cremorne',lat:-33.848587,lng:151.232995,wb:135,wbLock:1,k:'point',d:[8.9,15.9],src:'D',up:270,ex:0,z:'e',note:'离岸约 20m 深近 9m，50m 深约 13m，下去很快。'},
+{id:'bradleys',n:'Bradleys Head 尖',a:'Mosman',lat:-33.853560,lng:151.246397,wb:190,k:'point',d:[1.6,14],src:'D',up:270,ex:0,z:'e',note:'浅台宽约 50m（水深不到 4m），正南约 80m 才到 11m；窝打在浅台外沿。'},
+{id:'chowder',n:'Chowder Head（Taylors Bay 东角）',a:'Mosman',lat:-33.8446,lng:151.2528,wb:180,wbLock:1,k:'point',d:[5.8,20.5],src:'D',up:270,ex:0,z:'e',note:'朝南离岸约 30m 深近 9m，50m 深约 13m。东侧是浅台，50m 内不到 4m。'},
+{id:'clifton',easy:'码头',n:'Clifton Gardens 码头与南侧礁石',a:'Mosman',lat:-33.839875,lng:151.253652,wb:149,wbLock:1,k:'wharf',pier:1,d:[7.8,16.5],src:'D',up:300,ex:0,z:'e',note:'码头外约 50m 深 11m，100m 深约 16m。旁边 Chowder Bay 海军码头禁钓。'},
+{id:'ladygowrie',n:'Lady Gowrie Lookout（Kirribilli 东岸）',a:'Kirribilli',lat:-33.850876,lng:151.219785,wb:90,k:'rock',d:[5.4,11.9],src:'D',up:0,ex:0,z:'e',note:'朝东离岸约 20m 深 5m 多，60m 深约 9.5m。Kirribilli Point 尖不对外开放。'},
+{id:'kurraba',easy:'海堤草地',n:'Kurraba Point Reserve 尖',a:'Neutral Bay',lat:-33.845646,lng:151.222943,wb:170,k:'point',d:[5,10],src:'E',up:270,ex:0,z:'e',note:'Neutral Bay 口，尖端朝南。'},
 {id:'littlesirius',n:'Little Sirius Point',a:'Mosman',lat:-33.8461,lng:151.2313,wb:100,k:'point',d:[4,9],src:'E',up:0,ex:0,z:'e',note:'Mosman Bay 口东侧。'},
 {id:'whiting',n:'Whiting Beach 两侧礁',a:'Mosman',lat:-33.844437,lng:151.238412,wb:210,k:'rock',d:[3,8],src:'E',up:270,ex:0,z:'e',note:''},
 {id:'beulah',easy:'码头',n:'Beulah Street 码头',a:'Kirribilli',lat:-33.85177,lng:151.21699,wb:130,k:'wharf',d:[5,10],src:'E',up:270,ex:0,z:'e',note:'渡轮靠泊时收线。'},
@@ -1488,13 +1488,13 @@ if(window.EN)
 {
 const $=i=>document.getElementById(i);
 const S=[
-{id:'cremtip',n:'Cremorne Point tip (Robertsons Pt, casting E)',a:'Cremorne',lat:-33.848587,lng:151.232995,wb:90,wbLock:1,k:'point',d:[8.7,13.2],src:'A',up:270,ex:0,z:'e',note:'8.7m deep about 20–25m east of the light, 13.2m about 37m to the southeast. A 1m ledge along the shore, then a straight drop.'},
-{id:'cremtip_se',n:'Cremorne Point tip (Robertsons Pt, casting SE)',a:'Cremorne',lat:-33.848587,lng:151.232995,wb:135,wbLock:1,k:'point',d:[8.7,13.2],src:'A',up:270,ex:0,z:'e',note:'8.7m deep about 20–25m east of the light, 13.2m about 37m to the southeast. A 1m ledge along the shore, then a straight drop.'},
-{id:'bradleys',n:'Bradleys Head tip',a:'Mosman',lat:-33.853560,lng:151.246397,wb:190,k:'point',d:[2.8,11.2],src:'A',up:270,ex:0,z:'e',note:'A shallow shelf 30–40m wide; it only reaches 11m about 85m due south. Berley the outer edge of the shelf.'},
-{id:'chowder',n:'Chowder Head (east corner of Taylors Bay)',a:'Mosman',lat:-33.8446,lng:151.2528,wb:180,wbLock:1,k:'point',d:[4,11],src:'A',up:270,ex:0,z:'e',note:'On the east side, 4m deep about 45m out and 11m about 65m out. Shallow shelf.'},
-{id:'clifton',easy:'wharf',n:'Clifton Gardens wharf and rocks to the south',a:'Mosman',lat:-33.839875,lng:151.253652,wb:149,wbLock:1,k:'wharf',d:[4,16],src:'A',up:300,ex:0,z:'e',note:'16m deep about 50m out. No fishing from the navy wharf next door in Chowder Bay.'},
-{id:'ladygowrie',n:'Lady Gowrie Lookout (Kirribilli east shore)',a:'Kirribilli',lat:-33.850876,lng:151.219785,wb:90,k:'rock',d:[3,7.6],src:'A',up:0,ex:0,z:'e',note:'About 3m close in, 7.6m about 55m to the southeast. The tip of Kirribilli Point is closed to the public.'},
-{id:'kurraba',easy:'seawall lawn',n:'Kurraba Point Reserve tip',a:'Neutral Bay',lat:-33.845646,lng:151.222943,wb:170,k:'point',d:[5,10],src:'E',up:270,ex:0,z:'e',note:'At the mouth of Neutral Bay, with the tip facing south. Depth not measured.'},
+{id:'cremtip',n:'Cremorne Point tip (Robertsons Pt, casting E)',a:'Cremorne',lat:-33.848587,lng:151.232995,wb:90,wbLock:1,k:'point',d:[9.1,16.3],src:'D',up:270,ex:0,z:'e',note:'Nearly 9m deep about 20m out and about 13m at 50m. It drops off quickly.'},
+{id:'cremtip_se',n:'Cremorne Point tip (Robertsons Pt, casting SE)',a:'Cremorne',lat:-33.848587,lng:151.232995,wb:135,wbLock:1,k:'point',d:[8.9,15.9],src:'D',up:270,ex:0,z:'e',note:'Nearly 9m deep about 20m out and about 13m at 50m. It drops off quickly.'},
+{id:'bradleys',n:'Bradleys Head tip',a:'Mosman',lat:-33.853560,lng:151.246397,wb:190,k:'point',d:[1.6,14],src:'D',up:270,ex:0,z:'e',note:'A shallow shelf about 50m wide (under 4m deep); it only reaches 11m about 80m due south. Berley the outer edge of the shelf.'},
+{id:'chowder',n:'Chowder Head (east corner of Taylors Bay)',a:'Mosman',lat:-33.8446,lng:151.2528,wb:180,wbLock:1,k:'point',d:[5.8,20.5],src:'D',up:270,ex:0,z:'e',note:'Casting south, nearly 9m deep about 30m out and about 13m at 50m. The east side is a shallow shelf, under 4m for the first 50m.'},
+{id:'clifton',easy:'wharf',n:'Clifton Gardens wharf and rocks to the south',a:'Mosman',lat:-33.839875,lng:151.253652,wb:149,wbLock:1,k:'wharf',pier:1,d:[7.8,16.5],src:'D',up:300,ex:0,z:'e',note:'About 11m deep 50m off the wharf and about 16m at 100m. No fishing from the navy wharf next door in Chowder Bay.'},
+{id:'ladygowrie',n:'Lady Gowrie Lookout (Kirribilli east shore)',a:'Kirribilli',lat:-33.850876,lng:151.219785,wb:90,k:'rock',d:[5.4,11.9],src:'D',up:0,ex:0,z:'e',note:'Casting east, a little over 5m deep about 20m out and about 9.5m at 60m. The tip of Kirribilli Point is closed to the public.'},
+{id:'kurraba',easy:'seawall lawn',n:'Kurraba Point Reserve tip',a:'Neutral Bay',lat:-33.845646,lng:151.222943,wb:170,k:'point',d:[5,10],src:'E',up:270,ex:0,z:'e',note:'At the mouth of Neutral Bay, with the tip facing south.'},
 {id:'littlesirius',n:'Little Sirius Point',a:'Mosman',lat:-33.8461,lng:151.2313,wb:100,k:'point',d:[4,9],src:'E',up:0,ex:0,z:'e',note:'East side of the Mosman Bay entrance.'},
 {id:'whiting',n:'Whiting Beach, rocks at both ends',a:'Mosman',lat:-33.844437,lng:151.238412,wb:210,k:'rock',d:[3,8],src:'E',up:270,ex:0,z:'e',note:''},
 {id:'beulah',easy:'wharf',n:'Beulah Street wharf',a:'Kirribilli',lat:-33.85177,lng:151.21699,wb:130,k:'wharf',d:[5,10],src:'E',up:270,ex:0,z:'e',note:'Reel in when a ferry berths.'},
